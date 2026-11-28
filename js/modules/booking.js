@@ -26,7 +26,8 @@ export function moscowNow() {
 }
 
 const el = {}
-let state = { type: "table", event: "" }
+let state = { type: "table", event: "", day: 0 }
+const EVENT_START = [0, 19, 20, 20, 21, 20, 21, 16]
 
 function fillDays() {
   const t = TYPES[state.type], now = moscowNow(), prev = el.day.value
@@ -36,6 +37,7 @@ function fillDays() {
     const d = new Date(now); d.setDate(now.getDate() + i)
     const wd = d.getDay()
     if (t.days && !t.days.includes(wd)) continue
+    if (state.day && (wd || 7) !== state.day) continue
     const [, last] = t.hours(wd)
     if (i === 0 && now.getHours() >= last) continue
     const label = (i === 0 ? "Сегодня, " : i === 1 ? "Завтра, " : "") + `${DAYS[wd]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`
@@ -49,7 +51,8 @@ function fillTimes() {
   const t = TYPES[state.type]
   const [y, m, d] = el.day.value.split("-").map(Number)
   const wd = new Date(y, m - 1, d).getDay()
-  const [from, to] = t.hours(wd)
+  const [opening, to] = t.hours(wd)
+  const from = Math.max(opening, state.day ? EVENT_START[state.day] : 0)
   const now = moscowNow(), isToday = now.getFullYear() === y && now.getMonth() === m - 1 && now.getDate() === d
   const prev = el.time.value
   el.time.innerHTML = ""
@@ -84,6 +87,8 @@ function applyType(type) {
  *  Старый вызов из «Пузо Карт» — openBooking({ service: "card" }) — тоже работает. */
 export function openBooking({ type, service, event = "", note = "", day = 0 } = {}) {
   state.event = event || note
+  state.day = Number.isInteger(day) && day >= 1 && day <= 7 ? day : 0
+  el.day.value = ""; el.time.value = ""
   applyType(type || (service === "card" ? "card" : "table"))
   // событие из афиши — сразу ближайшая дата этого дня недели (1 = пн … 7 = вс)
   if (day) {
@@ -111,7 +116,7 @@ export function initBooking() {
     openBooking({ type: b.dataset.book, event: b.dataset.event || "", day: +b.dataset.day || 0 })
   })
 
-  el.type.addEventListener("change", () => { state.event = ""; el.event.hidden = true; applyType(el.type.value) })
+  el.type.addEventListener("change", () => { state.event = ""; state.day = 0; el.event.hidden = true; applyType(el.type.value) })
   el.day.addEventListener("change", fillTimes)
 
   const invalid = (input, message) => {
@@ -144,7 +149,7 @@ export function initBooking() {
   el.dialog.addEventListener("openchangecomplete", () => {
     if (el.dialog.open) return
     el.form.reset()
-    state.event = ""; el.event.hidden = true
+    state.event = ""; state.day = 0; el.event.hidden = true
     applyType("table")
     el.form.hidden = false
     el.done.hidden = true

@@ -1,6 +1,6 @@
 # ООО «Скуф и сыновья»
 
-Барбершоп с пивным баром для мужчин 35+. «Вернём тебе 2007-й».
+Пивной бар с караоке, приставками и барбершопом для мужчин 35+. «Вернём тебе 2007-й».
 
 Учебный проект. Сайт: https://q7n3t.github.io/skuf-i-synovya/
 
@@ -12,11 +12,20 @@ deck.html             презентация-защита (css/deck.css, js/deck
 privacy.html          политика обработки персональных данных
 documents/            пакет документов ООО (.docx) и архив
 404.html              своя страница 404
-css/main.css          токены, база, сетка, компоненты и секции — по разделам с комментариями
+css/main.css          токены, база, сетка и основные компоненты
+css/home.css          главный экран и афиша
+css/menu.css          меню
+css/team.css          анкеты команды
+css/radio.css         плеер «Скуф FM»
+data/                 данные афиши, меню и команды в JSON
 css/easter-eggs.css   стили пасхалок, грузятся лениво
 js/main.js            точка входа, порядок инициализации
 js/modules/           по модулю на блок: boot, smooth, header, hero, odometer, marquee,
-                      prices, puzo, team, booking, pointer, utils
+                      puzo, booking, pointer, roll, utils
+js/today.js           виджет «Сегодня» и мобильная панель брони
+js/menu.js            навигация меню
+js/team.js            анкеты команды
+js/radio.js           плеер «Скуф FM»
 js/easter-eggs.js     пасхалки, грузятся лениво, когда браузер свободен
 assets/               шрифты (woff2), favicon, og.jpg, пиксельные портреты команды (assets/team)
 vendor/               библиотеки, лежат в репозитории, сайт не зависит от внешних CDN

@@ -8,12 +8,12 @@ const MONTHS = ["янв", "фев", "мар", "апр", "мая", "июн", "и�
 
 // часы работы: бар 12–00 (пт–сб 13–01), барбершоп 10–22; последняя бронь — за час до закрытия
 const TYPES = {
-  table:   { label: "стол",        hours: (d) => (d === 5 || d === 6 ? [13, 23] : [12, 22]), guests: [1, 12], def: 4, submit: "Забронировать стол", time: 19 },
-  karaoke: { label: "караоке",     hours: () => [20, 23], days: [5, 6], guests: [4, 6], def: 5, submit: "Забронировать караоке", time: 20 },
-  console: { label: "приставку",   hours: (d) => (d === 5 || d === 6 ? [13, 23] : [12, 22]), guests: [1, 4], def: 2, submit: "Забронировать приставку", time: 18 },
+  table:   { label: "стол",        hours: (d) => (d === 5 || d === 6 ? [13, 24] : [12, 23]), guests: [1, 12], def: 4, submit: "Забронировать стол", time: 19 },
+  karaoke: { label: "караоке",     hours: () => [20, 24], days: [5, 6], guests: [4, 6], def: 5, submit: "Забронировать караоке", time: 20 },
+  console: { label: "приставку",   hours: (d) => (d === 5 || d === 6 ? [13, 24] : [12, 23]), guests: [1, 4], def: 2, submit: "Забронировать приставку", time: 18 },
   party:   { label: "праздник",    hours: (d) => (d === 5 || d === 6 ? [13, 21] : [12, 20]), guests: [10, 48], step: 2, def: 20, submit: "Обсудить праздник", time: 19, horizon: 60 },
   barber:  { label: "стрижку",     hours: () => [10, 21], guests: null, submit: "Записаться на стрижку", time: 12 },
-  card:    { label: "карту «Пузо Карт»", hours: (d) => (d === 5 || d === 6 ? [13, 23] : [12, 22]), guests: null, submit: "Оформить карту", time: 19 },
+  card:    { label: "карту «Пузо Карт»", hours: (d) => (d === 5 || d === 6 ? [13, 24] : [12, 23]), guests: null, submit: "Оформить карту", time: 19 },
 }
 
 // «сейчас» по Москве (можно подменить ?now=2026-11-20T23:30 — для проверки)
@@ -36,6 +36,8 @@ function fillDays() {
     const d = new Date(now); d.setDate(now.getDate() + i)
     const wd = d.getDay()
     if (t.days && !t.days.includes(wd)) continue
+    const [, last] = t.hours(wd)
+    if (i === 0 && now.getHours() >= last) continue
     const label = (i === 0 ? "Сегодня, " : i === 1 ? "Завтра, " : "") + `${DAYS[wd]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`
     const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
     el.day.add(new Option(label, iso))
@@ -53,7 +55,8 @@ function fillTimes() {
   el.time.innerHTML = ""
   for (let h = from; h <= to; h++) {
     if (isToday && h <= now.getHours()) continue
-    el.time.add(new Option(`${h}:00`, `${h}:00`))
+    const label = h === 24 ? "00:00 (+1 день)" : `${h}:00`
+    el.time.add(new Option(label, `${h}:00`))
   }
   if (!el.time.options.length) el.time.add(new Option("на сегодня всё занято — выбери другой день", ""))
   const want = [...el.time.options].find((o) => o.value === prev) || [...el.time.options].find((o) => o.value === `${t.time}:00`)
@@ -126,12 +129,12 @@ export function initBooking() {
     const name = $("#f-name"), phone = $("#f-phone"), consent = $("#f-consent")
     if (!el.time.value) return invalid(el.time, "На этот день свободного времени нет — выбери другой.")
     if (!name.value.trim()) return invalid(name, "Напиши, как к тебе обращаться.")
-    if (phone.value.replace(/\D/g, "").length < 10) return invalid(phone, "В телефоне нужно хотя бы 10 цифр.")
+    if (!/^\+?[\d\s().-]+$/.test(phone.value.trim()) || ![10, 11].includes(phone.value.replace(/\D/g, "").length)) return invalid(phone, "Введи телефон из 10 или 11 цифр.")
     if (!consent.checked) return invalid(consent, "Поставь галочку согласия на обработку данных — без неё бронь не примем.")
     const t = TYPES[state.type]
     $("#doneName").textContent = name.value.trim()
     $("#doneWhat").textContent = (state.event || t.label) + (t.guests && !el.guestsField.hidden ? `, гостей: ${el.guests.value}` : "")
-    $("#doneWhen").textContent = `${el.day.selectedOptions[0].textContent.toLowerCase()}, ${el.time.value}`
+    $("#doneWhen").textContent = `${el.day.selectedOptions[0].textContent.toLowerCase()}, ${el.time.selectedOptions[0].textContent}`
     el.form.hidden = true
     el.done.hidden = false
     el.done.querySelector("button")?.focus()

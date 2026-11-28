@@ -18,7 +18,9 @@ export function session(afisha, now = moscowNow()) {
   const [o, c] = afisha.hours[today]
   const openMin = toMin(o), closeMin = toMin(c) <= 6 * 60 ? toMin(c) + 24 * 60 : toMin(c)
   if (min >= openMin && min < closeMin) return { day: today, open: true, until: c }
-  return { day: today, open: false, opens: o }
+  if (min < openMin) return { day: today, open: false, opens: o, nextDay: false }
+  const next = today === 7 ? 1 : today + 1
+  return { day: today, open: false, opens: afisha.hours[next][0], nextDay: true }
 }
 
 /* ---------- виджет «Сегодня» */
@@ -28,7 +30,7 @@ function renderToday(afisha, s) {
   const d = afisha.days.find((x) => x.day === s.day)
   const status = s.open
     ? `<p class="today__status is-open"><i class="dot" aria-hidden="true"></i>Открыто до${NB}${s.until}</p>`
-    : `<p class="today__status"><i class="dot dot--off" aria-hidden="true"></i>Откроемся в${NB}${s.opens}</p>`
+    : `<p class="today__status"><i class="dot dot--off" aria-hidden="true"></i>Откроемся ${s.nextDay ? "завтра" : "сегодня"} в${NB}${s.opens}</p>`
   body.innerHTML = `
     <p class="today__day mono">Сегодня, ${d.name}</p>
     <h3 class="today__event">${d.title}</h3>

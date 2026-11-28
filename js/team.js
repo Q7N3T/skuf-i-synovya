@@ -11,6 +11,7 @@ if (list) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
   const items = [...list.querySelectorAll(".bati__item")]
   const DUR = reduce ? 0 : 300
+  let busy = false
   let open = null // текущий .bati__item
 
   list.classList.add("is-js")
@@ -56,16 +57,21 @@ if (list) {
     window.ScrollTrigger?.refresh()
   }
 
+  async function run(action) {
+    if (busy) return
+    busy = true
+    try { await action() } finally { busy = false }
+  }
   items.forEach((it) => {
     const { btn, panel } = parts(it)
-    btn.addEventListener("click", () => (open === it ? close(it) : show(it)))
-    panel.querySelector("[data-close-anketa]")?.addEventListener("click", () => close(it))
+    btn.addEventListener("click", () => run(() => open === it ? close(it) : show(it)))
+    panel.querySelector("[data-close-anketa]")?.addEventListener("click", () => run(() => close(it)))
   })
   // перехват на погружении: пока открыто окно брони или меню, Esc закрывает их, а не анкету
   addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || !open) return
     if ([...document.querySelectorAll("ui-dialog")].some((d) => d.open)) return
-    e.preventDefault(); close(open)
+    e.preventDefault(); run(() => close(open))
   }, true)
 
   /* ---------- чекбокс «Звук при входе друга» — та же логика, что у старого переключателя */

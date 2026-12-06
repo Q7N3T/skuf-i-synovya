@@ -1,6 +1,6 @@
 // Презентация-защита: масштаб сцены, навигация (клавиши, свайп, кнопки, #номер), анимация слайдов, рикролл.
 import { initTabs, initSteps, initMarker, initPlayer } from "./deck-ui.js?v=202611241505"
-import { initStats } from "./deck-stats.js?v=202611241505"
+import { initStats } from "./deck-stats.js?v=2026120601"
 
 const $ = (s, r = document) => r.querySelector(s)
 const $$ = (s, r = document) => [...r.querySelectorAll(s)]

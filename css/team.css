@@ -171,10 +171,10 @@
 .anketa__play:hover { color: var(--c-foam); }
 .anketa__player.pl {
   container-type: inline-size;
-  width: min(100%, 880px);
-  margin-top: 16px;
-  padding: clamp(16px, 4vw, 36px);
-  border-radius: clamp(18px, 4vw, 38px);
+  width: min(100%, 32rem);
+  margin: 12px auto 4px;
+  padding: clamp(12px, 2vw, 20px);
+  border-radius: clamp(16px, 2.5vw, 24px);
   border-color: #93604f;
   background: radial-gradient(ellipse at 0 100%, #50251e 0%, transparent 42%),
     radial-gradient(ellipse at 100% 0, #48231e 0%, transparent 44%), #191410;
@@ -187,7 +187,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(16px, 5cqi, 44px);
+  gap: clamp(12px, 4cqi, 24px);
 }
 .anketa__player .pl-deck { width: 100%; height: auto; aspect-ratio: 1.51; }
 .anketa__player .pl-disc {
@@ -223,7 +223,7 @@
 .anketa__player .pl-artist { font-size: clamp(14px, 3cqi, 23px); white-space: normal; }
 .anketa__player .pl-now { font-size: clamp(10px, 2cqi, 13px); }
 .anketa__player .pl-rpm { border: 1px solid #71594b; border-radius: 999px; padding: 2px 9px; color: #d3bda5; }
-.anketa__player .pl-seek { position: relative; margin-top: clamp(18px, 5cqi, 40px); }
+.anketa__player .pl-seek { position: relative; margin-top: clamp(12px, 3cqi, 18px); }
 .anketa__player .pl-seek::after {
   content: "";
   position: absolute;
@@ -236,11 +236,12 @@
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-.anketa__player .pl-btn--main { background: #f0dfc8; }
+.anketa__player .pl-ctrl { margin-top: 6px; }
+.anketa__player .pl-btn--main { width: 44px; height: 44px; background: #f0dfc8; }
 .anketa__player [data-a="prev"], .anketa__player [data-a="next"] { display: none; }
-@container (max-width: 410px) {
+@container (max-width: 325px) {
   .anketa__player .pl-top { grid-template-columns: 1fr; }
-  .anketa__player .pl-deck { width: min(100%, 310px); margin-inline: auto; }
+  .anketa__player .pl-deck { width: min(100%, 215px); margin-inline: auto; }
   .anketa__player .pl-meta { text-align: center; }
   .anketa__player .pl-title { font-size: clamp(16px, 8cqi, 30px); }
   .anketa__player .pl-now { justify-content: center; }

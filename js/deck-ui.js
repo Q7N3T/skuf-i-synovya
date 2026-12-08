@@ -356,7 +356,7 @@ export function initPlayer(root, tracks, opts = {}) {
         <div class="pl-deck"><div class="pl-disc" title="Покрути пластинку, чтобы перемотать"></div>
           <svg class="pl-arm" viewBox="0 0 40 110" aria-hidden="true"><circle class="pl-arm-base" cx="31" cy="11" r="8"/><circle class="pl-arm-pin" cx="31" cy="11" r="3"/><path class="pl-arm-rod" d="M31 11 L31 70 L18 92"/><rect class="pl-arm-head" height="12" rx="1.5" transform="rotate(32 16 96)" width="7" x="12.5" y="90"/></svg></div>
         <div class="pl-meta">
-          <div class="pl-now"><span class="pl-bars" aria-hidden="true">${"<i></i>".repeat(BAR_COUNT)}</span><span>Сейчас играет</span></div>
+          <div class="pl-now"><span class="pl-bars" aria-hidden="true">${"<i></i>".repeat(BAR_COUNT)}</span><span>${opts.playlist ? "Готов к запуску" : "Сейчас играет"}</span></div>
           <p class="pl-title"></p><p class="pl-artist"></p><span class="pl-rpm mono">33⅓ rpm</span>${tracks.some((t) => t.href) ? '<a class="pl-listen mono" target="_blank" rel="noopener noreferrer">Слушать трек ↗</a>' : ""}
         </div>
       </div>

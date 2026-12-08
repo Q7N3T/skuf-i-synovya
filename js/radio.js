@@ -1,6 +1,6 @@
 // «Скуф FM»: плеер «Сейчас играет» из презентации — на сайте. Звук — настоящий, только по нажатию «Играть» или по клику на трек (без автозапуска).
 // Если на странице заиграло видео со звуком, радио встаёт на паузу. Анимация идёт, только пока блок на экране.
-import { initPlayer } from "./deck-ui.js?v=fm-flow3"
+import { initPlayer } from "./deck-ui.js?v=fm-detail7"
 import { addDockControls } from "./player-dock.js?v=1"
 
 const root = document.getElementById("radioPlayer")
@@ -198,10 +198,25 @@ if (root) {
     }
   ]
   const player = initPlayer(root, tracks, { pulse: true, scratch: true, playlist: true })
+  const title = root.querySelector(".pl-title")
+  function fitTitle() {
+    title.style.removeProperty("--radio-title-fit")
+    if (!title.clientWidth) return
+    const baseSize = parseFloat(getComputedStyle(title).fontSize)
+    title.classList.add("pl-title--measuring")
+    for (let size = baseSize; title.scrollHeight > title.clientHeight + 1 && size > 10;) {
+      size = Math.max(10, size - 1)
+      title.style.setProperty("--radio-title-fit", `${size}px`)
+    }
+    title.classList.remove("pl-title--measuring")
+  }
+  new ResizeObserver(fitTitle).observe(title)
+  document.fonts?.ready.then(fitTitle)
   // плейлист: клик по строке — включить этот трек; активная строка подсвечена
   const picks = [...document.querySelectorAll(".radio__pick")]
   picks.forEach((b) => b.addEventListener("click", () => player.select(+b.dataset.track)))
   function updateTrack(index) {
+    fitTitle()
     picks.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.track === index)))
     root.querySelector(".anketa__cover")?.remove()
     root.classList.remove("pl-has-cover")
@@ -247,6 +262,7 @@ if (root) {
       stage.append(root)
       stage.style.removeProperty("min-height")
     }
+    fitTitle()
     const next = root.getBoundingClientRect()
     if (focused && focused !== dock.dismiss) focused.focus({ preventScroll: true })
     if (motion.matches || !root.animate || !previous.width || !next.width) return

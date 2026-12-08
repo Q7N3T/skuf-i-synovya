@@ -156,3 +156,18 @@
   padding: 10px 12px; border: 1.5px solid var(--c-foam); background: var(--c-bg);
   font: 600 12px/1.45 var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--c-foam);
 }
+
+/* Хит в караоке */
+.anketa__karaoke { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.anketa__play {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid currentColor;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--c-amber);
+  font-size: var(--fs-xs);
+}
+.anketa__play:hover { color: var(--c-foam); }
+.anketa__player { width: min(100%, 560px); margin-top: 12px; }
+.anketa__player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 0; border-radius: var(--r-md); }

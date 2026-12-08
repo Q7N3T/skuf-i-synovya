@@ -26,12 +26,46 @@ if (list) {
       { duration: DUR, easing: "cubic-bezier(.2,.7,.2,1)" }).finished.then(() => { el.style.overflow = "" })
   }
 
+  function stopKaraoke(panel) {
+    const button = panel.querySelector("[data-karaoke-play]")
+    if (!button) return
+    const player = document.getElementById(button.getAttribute("aria-controls"))
+    player.replaceChildren()
+    player.hidden = true
+    button.setAttribute("aria-expanded", "false")
+    button.textContent = "▶ Проиграть"
+  }
+
+  list.querySelectorAll("[data-karaoke-play]").forEach((button) => {
+    const player = document.getElementById(button.getAttribute("aria-controls"))
+    const video = button.dataset.karaokePlay
+    if (!player || !/^[a-zA-Z0-9_-]{11}$/.test(video)) return
+    button.hidden = false
+    button.addEventListener("click", () => {
+      if (!player.hidden) {
+        stopKaraoke(button.closest(".anketa"))
+      } else {
+        const iframe = document.createElement("iframe")
+        iframe.src = "https://www.youtube-nocookie.com/embed/" + video + "?autoplay=1&playsinline=1"
+        iframe.title = "Хит в караоке — " + button.previousElementSibling.textContent
+        iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"
+        iframe.allowFullscreen = true
+        player.append(iframe)
+        player.hidden = false
+        button.setAttribute("aria-expanded", "true")
+        button.textContent = "■ Остановить"
+      }
+      window.ScrollTrigger?.refresh()
+    })
+  })
+
   async function close(it, { focus = true, instant = false } = {}) {
     const { btn, panel } = parts(it)
     btn.setAttribute("aria-expanded", "false")
     it.classList.remove("is-open")
     if (!instant) await animateHeight(panel, panel.offsetHeight, 0)
     panel.hidden = true
+    stopKaraoke(panel)
     if (open === it) { open = null; list.classList.remove("has-open") }
     if (focus) btn.focus({ preventScroll: true })
   }

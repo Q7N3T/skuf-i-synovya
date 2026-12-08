@@ -196,8 +196,15 @@ def team():
         badges = "".join(f'<li><svg aria-hidden="true"><use href="#i-{b["icon"]}"/></svg>{e(nb(b["text"]))}</li>' for b in p["badges"])
         tap = e(nb(p["tap"])) if p["tap"] else f'<span class="anketa__todo">{e(nb(T["todo"]["tap"]))}</span>'
         kar = e(nb(p["karaoke"])) if p["karaoke"] else f'<span class="anketa__todo">{e(nb(T["todo"]["karaoke"]))}</span>'
-        if p["karaoke"] and p.get("karaoke_url", "").startswith("https://www.youtube.com/watch?"):
-            kar = f'<a href="{e(p["karaoke_url"])}" target="_blank" rel="noopener noreferrer">{kar}</a>'
+        video = p.get("karaoke_video")
+        if p["karaoke"] and video:
+            player_id = f'karaoke-{e(p["id"])}'
+            kar = (
+                f'<div class="anketa__karaoke"><span>{kar}</span>'
+                f'<button class="anketa__play" type="button" aria-expanded="false" aria-controls="{player_id}" '
+                f'data-karaoke-play="{e(video)}" hidden>▶ Проиграть</button></div>'
+                f'<div class="anketa__player" id="{player_id}" hidden></div>'
+            )
         cards.append(f"""        <li class="bati__item" data-id="{i}">
           <div class="buddy" data-reveal>
             <button class="buddy__open" type="button" id="buddy-{i}" aria-expanded="false" aria-controls="anketa-{i}">

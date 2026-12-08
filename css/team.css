@@ -185,7 +185,7 @@
 .anketa__player .pl-glass, .anketa__player .pl-shine { display: none; }
 .anketa__player .pl-top {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(16px, 5cqi, 44px);
 }
@@ -215,10 +215,10 @@
 }
 .anketa__player .pl-title {
   color: inherit;
-  font-size: clamp(21px, 6cqi, 46px);
+  font-size: clamp(16px, 5cqi, 40px);
   font-weight: 900;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  text-overflow: clip;
 }
 .anketa__player .pl-artist { font-size: clamp(14px, 3cqi, 23px); white-space: normal; }
 .anketa__player .pl-now { font-size: clamp(10px, 2cqi, 13px); }
@@ -242,5 +242,6 @@
   .anketa__player .pl-top { grid-template-columns: 1fr; }
   .anketa__player .pl-deck { width: min(100%, 310px); margin-inline: auto; }
   .anketa__player .pl-meta { text-align: center; }
+  .anketa__player .pl-title { font-size: clamp(16px, 8cqi, 30px); }
   .anketa__player .pl-now { justify-content: center; }
 }

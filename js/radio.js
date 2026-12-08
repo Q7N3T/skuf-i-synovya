@@ -1,10 +1,11 @@
 // «Скуф FM»: плеер «Сейчас играет» из презентации — на сайте. Звук — настоящий, только по нажатию «Играть» или по клику на трек (без автозапуска).
 // Если на странице заиграло видео со звуком, радио встаёт на паузу. Анимация идёт, только пока блок на экране.
-import { initPlayer } from "./deck-ui.js?v=202611241505"
+import { initPlayer } from "./deck-ui.js?v=fm-dock2"
+import { addDockControls } from "./player-dock.js?v=1"
 
 const root = document.getElementById("radioPlayer")
 if (root) {
-  const player = initPlayer(root, [
+  const tracks = [
     {
       "title": "Районы-кварталы",
       "artist": "Звери",
@@ -157,12 +158,61 @@ if (root) {
       "accent": "#ff7a5c",
       "src": "assets/audio/kasabian-club-foot.mp3"
     }
-  ])
+  ]
+  const player = initPlayer(root, tracks, { pulse: true, scratch: true, playlist: true })
   // плейлист: клик по строке — включить этот трек; активная строка подсвечена
   const picks = [...document.querySelectorAll(".radio__pick")]
   picks.forEach((b) => b.addEventListener("click", () => player.select(+b.dataset.track)))
-  root.addEventListener("pl:track", (e) => picks.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.track === e.detail.index))))
+  root.addEventListener("pl:track", ({ detail: { index } }) => {
+    picks.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.track === index)))
+    root.querySelector(".anketa__cover")?.remove()
+    root.classList.remove("pl-has-cover")
+    const { cover } = tracks[index]
+    if (!cover) return
+    const image = document.createElement("img")
+    image.className = "anketa__cover"
+    image.alt = "Обложка альбома"
+    image.addEventListener("error", () => {
+      if (!image.isConnected) return
+      image.remove()
+      root.classList.remove("pl-has-cover")
+    }, { once: true })
+    image.src = cover
+    root.querySelector(".pl-deck").append(image)
+    root.classList.add("pl-has-cover")
+  })
   document.addEventListener("play", (e) => { if (e.target instanceof HTMLVideoElement && !e.target.muted) player.pause() }, true)
   document.addEventListener("volumechange", (e) => { if (e.target instanceof HTMLVideoElement && !e.target.muted && !e.target.paused) player.pause() }, true)
-  new IntersectionObserver(([e]) => (e.isIntersecting ? player.show() : player.hide()), { rootMargin: "100px" }).observe(root)
+  const stage = root.parentElement
+  const dock = addDockControls(root, () => closeDock(true))
+  let trigger
+  function closeDock(returnFocus = false) {
+    player.hide()
+    root.classList.remove("anketa__player", "anketa__player--radio")
+    dock.reset()
+    stage.append(root)
+    if (returnFocus) (trigger ?? root.querySelector('[data-a="play"]')).focus({ preventScroll: true })
+  }
+  picks.forEach((b) => b.addEventListener("click", () => { trigger = b }, { capture: true }))
+  root.addEventListener("pl:play", () => {
+    if (root.parentElement === stage) {
+      root.classList.add("anketa__player", "anketa__player--radio")
+      document.body.append(root)
+      player.show()
+      if (stage.contains(document.activeElement) || document.activeElement === trigger) dock.dismiss.focus({ preventScroll: true })
+    }
+  })
+  root.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && root.classList.contains("anketa__player")) {
+      event.preventDefault()
+      closeDock(true)
+    }
+  })
+  document.addEventListener("pl:play", (event) => {
+    if (event.target !== root && root.parentElement !== stage) closeDock()
+  })
+  new IntersectionObserver(([e]) => {
+    if (root.parentElement !== stage || e.isIntersecting) player.show()
+    else player.hide()
+  }, { rootMargin: "100px" }).observe(stage)
 }

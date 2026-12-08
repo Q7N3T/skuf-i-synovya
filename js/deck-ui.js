@@ -444,7 +444,7 @@ export function initPlayer(root, tracks, opts = {}) {
     e.time = 0; e.duration = t.duration; lastS = -1
     $(".pl-title").textContent = t.title; $(".pl-artist").textContent = t.artist
     $(".pl-dur").textContent = fmt(t.duration)
-    if (audio) { audio.src = t.src || ""; if (e.playing && t.src) audio.play().catch(() => setPlaying(false)) }
+    if (audio) { audio.src = t.src || ""; if (e.playing && t.src && !opts.playlist) audio.play().catch(() => setPlaying(false)) }
     const listen = $(".pl-listen"); if (listen) { listen.href = t.href || "#"; listen.setAttribute("aria-label", `Слушать «${t.title}» — ${t.artist} (откроется в новой вкладке)`) }
     seek.setAttribute("aria-valuemax", t.duration)
     discEl.innerHTML = disc(t.art ?? ti, fid + "-c" + ti)
@@ -453,6 +453,39 @@ export function initPlayer(root, tracks, opts = {}) {
     wakeP()
   }
   let scratch, playRequest = 0
+  let pulseContext, analyser, bins, lowAverage = 0, glow = 0, pulseAt = 0
+  let pulseUnavailable = false
+  function startPulse() {
+    if (!opts.pulse || reduce || pulseUnavailable) return
+    const Context = window.AudioContext || window.webkitAudioContext
+    if (!Context) return
+    try {
+      if (!pulseContext) {
+        pulseContext = new Context()
+        analyser = pulseContext.createAnalyser()
+        analyser.fftSize = 1024
+        analyser.smoothingTimeConstant = 0.55
+        analyser.connect(pulseContext.destination)
+        pulseContext.createMediaElementSource(audio).connect(analyser)
+        bins = new Uint8Array(analyser.frequencyBinCount)
+      }
+      pulseContext.resume().catch(() => {})
+    } catch { pulseUnavailable = true }
+  }
+  function paintPulse(now) {
+    if (!bins || now - pulseAt < 32) return
+    pulseAt = now
+    let level = 0
+    if (e.playing && !audio.paused && !e.held) {
+      analyser.getByteFrequencyData(bins)
+      const count = Math.max(2, Math.floor(190 * analyser.fftSize / pulseContext.sampleRate))
+      for (let i = 1; i <= count; i++) level += bins[i] / (255 * count)
+    }
+    lowAverage += (level - lowAverage) * 0.11
+    const target = Math.min(1, level * 0.45 + Math.max(0, level - lowAverage) * 2)
+    glow += (target - glow) * (target > glow ? 0.55 : 0.25)
+    root.style.setProperty("--pl-beat", glow.toFixed(3))
+  }
   let rafP = 0, lastP = 0
   const awake = () => e.playing || e.held || e.barDrag || e.omega !== 0 || e.env > 0 || (audio && !audio.paused)
   function tick(now) {
@@ -462,7 +495,7 @@ export function initPlayer(root, tracks, opts = {}) {
     if (live() && !e.held && !e.barDrag) e.time = audio.currentTime || 0
     if (!live() && e.time >= e.duration) { if (e.playing && !e.held && !e.barDrag) { load(ti + 1); } else e.time = e.duration }
     if (e.time < 0) e.time = 0
-    meter(dt); paint()
+    meter(dt); paint(); paintPulse(now)
     if (awake() && active) rafP = requestAnimationFrame(tick); else { rafP = 0; lastP = 0 }
   }
   function wakeP() { paint(); if (!rafP && active) { lastP = 0; rafP = requestAnimationFrame(tick) } }
@@ -472,10 +505,16 @@ export function initPlayer(root, tracks, opts = {}) {
     e.playing = p
     if (!p) stopCruise()
     if (live()) {
-      if (p && !e.held) audio.play().catch(() => {
-        if (playRequest === request) setPlaying(false)
-      })
-      else audio.pause()
+      if (p && !e.held) {
+        startPulse()
+        root.dispatchEvent(new CustomEvent("pl:play", { bubbles: true }))
+        audio.play().catch(() => {
+          if (playRequest === request) setPlaying(false)
+        })
+      } else {
+        audio.pause()
+        if (!p && opts.pulse) root.style.removeProperty("--pl-beat")
+      }
     }
     root.classList.toggle("pl-playing", p)
     if (opts.scratch) $(".pl-now > span:last-child").textContent = p ? "Сейчас играет" : "На паузе"
@@ -486,6 +525,10 @@ export function initPlayer(root, tracks, opts = {}) {
   root.addEventListener("click", (ev) => {
     const a = ev.target.closest("[data-a]")?.dataset.a
     if (a === "play") setPlaying(!e.playing)
+    else if (opts.playlist && (a === "prev" || a === "next")) {
+      load(ti + (a === "next" ? 1 : -1))
+      setPlaying(true)
+    }
     else if (a === "prev") { if (e.time > RESTART_THRESHOLD) { e.time = 0; wakeP() } else load(ti - 1) }
     else if (a === "next") load(ti + 1)
   })
@@ -573,7 +616,7 @@ export function initPlayer(root, tracks, opts = {}) {
   })
   if (audio) {
     audio.addEventListener("loadedmetadata", () => { if (isFinite(audio.duration)) { e.duration = audio.duration; $(".pl-dur").textContent = fmt(audio.duration); seek.setAttribute("aria-valuemax", Math.floor(audio.duration)) } })
-    audio.addEventListener("ended", () => { if (opts.scratch) setPlaying(false); else load(ti + 1) })
+    audio.addEventListener("ended", () => { if (opts.playlist) { load(ti + 1); setPlaying(true) } else if (opts.scratch) setPlaying(false); else load(ti + 1) })
   }
   load(0)
   if (audio) { playBtn.innerHTML = ICON.play; playBtn.setAttribute("aria-label", "Играть") }

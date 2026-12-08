@@ -1,4 +1,5 @@
-import { initPlayer } from "./deck-ui.js?v=karaoke-scratch1"
+import { initPlayer } from "./deck-ui.js?v=fm-dock2"
+import { addDockControls } from "./player-dock.js?v=1"
 // «Наши бати» — «Топ-5 друзей» 2007 года.
 // Карточка открывает анкету (одна за раз): на десктопе — широкой панелью под рядом карточек, на телефоне — под своей карточкой.
 // Звук «о-оу» — при раскрытии анкеты, если включён.
@@ -32,6 +33,7 @@ if (list) {
   function stopKaraoke(state, returnFocus = false) {
     state.player.hide()
     state.root.hidden = true
+    state.dock.reset()
     state.button.setAttribute("aria-expanded", "false")
     state.button.textContent = "▶ Проиграть"
     activeKaraoke = null
@@ -52,13 +54,6 @@ if (list) {
     document.body.append(playerRoot)
 
     const state = { root: playerRoot, button, player: null }
-    const dismiss = document.createElement("button")
-    dismiss.type = "button"
-    dismiss.className = "anketa__dismiss"
-    dismiss.textContent = "×"
-    dismiss.setAttribute("aria-label", "Закрыть плеер")
-    dismiss.addEventListener("click", () => stopKaraoke(state, true))
-
     button.hidden = false
     button.addEventListener("click", () => {
       if (activeKaraoke === state) {
@@ -68,8 +63,8 @@ if (list) {
       if (activeKaraoke) stopKaraoke(activeKaraoke)
       playerRoot.hidden = false
       if (!state.player) {
-        state.player = initPlayer(playerRoot, [track], { scratch: true })
-        playerRoot.prepend(dismiss)
+        state.player = initPlayer(playerRoot, [track], { scratch: true, pulse: true })
+        state.dock = addDockControls(playerRoot, () => stopKaraoke(state, true))
         if (cover) {
           const image = document.createElement("img")
           image.className = "anketa__cover"
@@ -85,8 +80,12 @@ if (list) {
       state.player.select(0)
       button.setAttribute("aria-expanded", "true")
       button.textContent = "■ Закрыть плеер"
-      dismiss.focus({ preventScroll: true })
+      state.dock.dismiss.focus({ preventScroll: true })
     })
+  })
+
+  document.addEventListener("pl:play", (event) => {
+    if (activeKaraoke && event.target !== activeKaraoke.root) stopKaraoke(activeKaraoke)
   })
 
   async function close(it, { focus = true, instant = false } = {}) {
@@ -137,7 +136,7 @@ if (list) {
     if (activeKaraoke?.root.contains(document.activeElement)) {
       e.preventDefault()
       stopKaraoke(activeKaraoke, true)
-    } else if (open) {
+    } else if (open && !document.activeElement?.closest(".anketa__player")) {
       e.preventDefault()
       run(() => close(open))
     }

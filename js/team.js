@@ -1,4 +1,4 @@
-import { initPlayer } from "./deck-ui.js?v=202611241505"
+import { initPlayer } from "./deck-ui.js?v=karaoke-scratch1"
 // «Наши бати» — «Топ-5 друзей» 2007 года.
 // Карточка открывает анкету (одна за раз): на десктопе — широкой панелью под рядом карточек, на телефоне — под своей карточкой.
 // Звук «о-оу» — при раскрытии анкеты, если включён.
@@ -55,7 +55,7 @@ if (list) {
       } else {
         playerRoot.hidden = false
         if (!state.player) {
-          state.player = initPlayer(playerRoot, [track])
+          state.player = initPlayer(playerRoot, [track], { scratch: true })
           if (cover) {
             const image = document.createElement("img")
             image.className = "anketa__cover"
@@ -63,7 +63,7 @@ if (list) {
             image.width = image.height = 144
             image.addEventListener("error", () => image.remove(), { once: true })
             image.src = cover
-            playerRoot.querySelector(".pl-top").append(image)
+            playerRoot.querySelector(".pl-deck").append(image)
           }
         }
         state.player.show()

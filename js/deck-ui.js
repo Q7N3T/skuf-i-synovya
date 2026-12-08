@@ -297,6 +297,49 @@ const ICON = {
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/></svg>',
 }
 let filterSeq = 0
+// A short, filtered groove texture follows the speed of the pointer.
+function createScratch() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext
+  if (!AudioContext) return null
+  const context = new AudioContext()
+  const buffer = context.createBuffer(1, context.sampleRate / 4, context.sampleRate)
+  const data = buffer.getChannelData(0)
+  let groove = 0
+  for (let i = 0; i < data.length; i++) {
+    groove = 0.78 * groove + 0.22 * (Math.random() * 2 - 1)
+    data[i] = groove + (Math.random() < 0.008 ? 0.35 : 0)
+  }
+  const filter = context.createBiquadFilter()
+  filter.type = "bandpass"
+  filter.Q.value = 0.85
+  const gain = context.createGain()
+  gain.gain.value = 0
+  gain.connect(context.destination)
+  filter.connect(gain)
+  const source = context.createBufferSource()
+  source.buffer = buffer
+  source.loop = true
+  source.connect(filter)
+  source.start()
+  return {
+    unlock() { context.resume().catch(() => {}) },
+    move(speed) {
+      const now = context.currentTime
+      const strength = Math.min(Math.abs(speed) / 650, 1)
+      source.playbackRate.setTargetAtTime(0.65 + strength, now, 0.015)
+      filter.frequency.setTargetAtTime((speed < 0 ? 360 : 560) + strength * 1400, now, 0.015)
+      gain.gain.cancelScheduledValues(now)
+      gain.gain.setTargetAtTime(strength * 0.5, now, 0.008)
+      gain.gain.setTargetAtTime(0, now + 0.035, 0.025)
+    },
+    stop() {
+      const now = context.currentTime
+      gain.gain.cancelScheduledValues(now)
+      gain.gain.setTargetAtTime(0, now, 0.008)
+    },
+  }
+}
+
 export function initPlayer(root, tracks, opts = {}) {
   const fid = "glass" + ++filterSeq
   root.classList.add("pl")
@@ -384,7 +427,9 @@ export function initPlayer(root, tracks, opts = {}) {
   let lastS = -1
   function paint() {
     if (!e.cruise) discEl.style.transform = rotate(e.angle)
-    fill.style.transform = `scaleX(${(e.duration > 0 ? clamp(e.time / e.duration, 0, 1) : 0).toFixed(4)})`
+    const progress = e.duration > 0 ? clamp(e.time / e.duration, 0, 1) : 0
+    fill.style.transform = `scaleX(${progress.toFixed(4)})`
+    if (opts.scratch) seek.style.setProperty("--pl-progress", `${progress * 100}%`)
     const label = e.held ? `${Math.round(e.scrubOmega / 6)} rpm` : e.omega === CRUISE ? "33⅓ rpm" : `${Math.round(e.omega / 6)} rpm`
     if (rpm.textContent !== label) rpm.textContent = label
     const s = Math.floor(e.time)
@@ -407,6 +452,7 @@ export function initPlayer(root, tracks, opts = {}) {
     root.dispatchEvent(new CustomEvent("pl:track", { detail: { index: ti } }))
     wakeP()
   }
+  let scratch, playRequest = 0
   let rafP = 0, lastP = 0
   const awake = () => e.playing || e.held || e.barDrag || e.omega !== 0 || e.env > 0 || (audio && !audio.paused)
   function tick(now) {
@@ -421,10 +467,18 @@ export function initPlayer(root, tracks, opts = {}) {
   }
   function wakeP() { paint(); if (!rafP && active) { lastP = 0; rafP = requestAnimationFrame(tick) } }
   function setPlaying(p) {
-    if (p && e.time >= e.duration) e.time = 0
+    const request = ++playRequest
+    if (p && (e.time >= e.duration || (live() && audio.ended))) { e.time = 0; if (live()) audio.currentTime = 0 }
     e.playing = p
     if (!p) stopCruise()
-    if (live()) { if (p) audio.play().catch(() => setPlaying(false)); else audio.pause() }
+    if (live()) {
+      if (p && !e.held) audio.play().catch(() => {
+        if (playRequest === request) setPlaying(false)
+      })
+      else audio.pause()
+    }
+    root.classList.toggle("pl-playing", p)
+    if (opts.scratch) $(".pl-now > span:last-child").textContent = p ? "Сейчас играет" : "На паузе"
     playBtn.innerHTML = p ? ICON.pause : ICON.play; playBtn.setAttribute("aria-label", p ? "Пауза" : "Играть")
     arm.style.transform = p ? "rotate(11deg)" : "rotate(-8deg)"
     wakeP()
@@ -442,6 +496,15 @@ export function initPlayer(root, tracks, opts = {}) {
     ev.stopPropagation()
     e.pointerId = ev.pointerId; discEl.setPointerCapture(ev.pointerId)
     const r = discEl.getBoundingClientRect(); e.center = { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+    if (opts.scratch && live()) {
+      e.time = audio.currentTime || 0
+      ++playRequest
+      audio.pause()
+      try {
+        scratch ??= createScratch()
+        scratch?.unlock()
+      } catch { scratch = null }
+    }
     stopCruise(); e.held = true; e.omega = 0; e.scrubOmega = 0
     e.pointerAngle = ang(ev.clientX, ev.clientY).angle; e.lastMoveAt = performance.now(); e.samples = [{ t: e.lastMoveAt, a: e.angle }]
     wakeP()
@@ -453,6 +516,7 @@ export function initPlayer(root, tracks, opts = {}) {
     let delta = angle - e.pointerAngle; delta -= Math.round(delta / 360) * 360; e.pointerAngle = angle
     const now = performance.now(), dt = Math.max(now - e.lastMoveAt, 1) / 1000; e.lastMoveAt = now
     e.scrubOmega += (clamp(delta / dt, -MAX_OMEGA, MAX_OMEGA) - e.scrubOmega) * 0.35
+    if (Math.abs(delta) > 0.2) scratch?.move(e.scrubOmega)
     e.angle += delta
     e.time = clamp(e.time + (delta / CRUISE) * scrubGain(e.scrubOmega), 0, e.duration)
     e.samples.push({ t: now, a: e.angle })
@@ -467,7 +531,14 @@ export function initPlayer(root, tracks, opts = {}) {
     let v = 0
     if (first && now - e.lastMoveAt < STALE_MOVE_MS && now > first.t) v = ((e.angle - first.a) / (now - first.t)) * 1000
     e.omega = reduce ? 0 : clamp(v, -MAX_OMEGA, MAX_OMEGA); e.scrubOmega = 0
-    if (live()) audio.currentTime = e.time
+    scratch?.stop()
+    if (live()) {
+      audio.currentTime = e.time
+      if (opts.scratch && active && e.playing) {
+        if (e.time >= e.duration) setPlaying(false)
+        else setPlaying(true)
+      }
+    }
     wakeP()
   }
   ;["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => discEl.addEventListener(t, discUp))
@@ -502,7 +573,7 @@ export function initPlayer(root, tracks, opts = {}) {
   })
   if (audio) {
     audio.addEventListener("loadedmetadata", () => { if (isFinite(audio.duration)) { e.duration = audio.duration; $(".pl-dur").textContent = fmt(audio.duration); seek.setAttribute("aria-valuemax", Math.floor(audio.duration)) } })
-    audio.addEventListener("ended", () => load(ti + 1))
+    audio.addEventListener("ended", () => { if (opts.scratch) setPlaying(false); else load(ti + 1) })
   }
   load(0)
   if (audio) { playBtn.innerHTML = ICON.play; playBtn.setAttribute("aria-label", "Играть") }
@@ -514,6 +585,16 @@ export function initPlayer(root, tracks, opts = {}) {
     pause() { if (e.playing) setPlaying(false) },
     // opts.autoplay (презентация): звук включается при показе слайда и глохнет при уходе с него
     show() { active = true; e.cruise?.play(); wakeP(); if (opts.autoplay && audio && !e.playing) setPlaying(true) },
-    hide() { if (opts.autoplay && audio && e.playing) setPlaying(false); active = false; e.cruise?.pause(); cancelAnimationFrame(rafP); rafP = 0 },
+    hide() {
+      if ((opts.autoplay || opts.scratch) && audio && e.playing) setPlaying(false)
+      scratch?.stop()
+      if (opts.scratch && e.pointerId !== null) {
+        const owner = e.held ? discEl : seek
+        const pointerId = e.pointerId
+        e.pointerId = null; e.held = false; e.barDrag = false
+        if (owner.hasPointerCapture(pointerId)) owner.releasePointerCapture(pointerId)
+        rail.style.transition = RUBBER_RETURN; rail.style.transform = ""
+      }
+      active = false; e.cruise?.pause(); cancelAnimationFrame(rafP); rafP = 0 },
   }
 }

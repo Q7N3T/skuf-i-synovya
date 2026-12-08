@@ -12,7 +12,9 @@ if (root) {
       "duration": 199,
       "art": 0,
       "accent": "#f2a93b",
-      "src": "assets/audio/zveri-rayony-kvartaly.mp3"
+      "src": "assets/audio/zveri-rayony-kvartaly.mp3",
+      "cover": "assets/images/radio/zveri-rayony-kvartaly.jpg",
+      "palette": ["#3d9ab6","#0b5b66"]
     },
     {
       "title": "Mr. Brightside",
@@ -20,7 +22,9 @@ if (root) {
       "duration": 217,
       "art": 1,
       "accent": "#4cd964",
-      "src": "assets/audio/the-killers-mr-brightside.mp3"
+      "src": "assets/audio/the-killers-mr-brightside.mp3",
+      "cover": "assets/images/radio/the-killers-mr-brightside.jpg",
+      "palette": ["#2e78b3","#91c2ed"]
     },
     {
       "title": "Крошка моя",
@@ -28,7 +32,9 @@ if (root) {
       "duration": 210,
       "art": 2,
       "accent": "#ff7a5c",
-      "src": "assets/audio/ruki-vverh-kroshka-moya.mp3"
+      "src": "assets/audio/ruki-vverh-kroshka-moya.mp3",
+      "cover": "assets/images/radio/ruki-vverh-kroshka-moya.jpg",
+      "palette": ["#0075ff","#e1121e"]
     },
     {
       "title": "Полковнику никто не пишет",
@@ -36,7 +42,9 @@ if (root) {
       "duration": 296,
       "art": 0,
       "accent": "#5b8cff",
-      "src": "assets/audio/bi-2-polkovniku.mp3"
+      "src": "assets/audio/bi-2-polkovniku.mp3",
+      "cover": "assets/images/radio/bi-2-polkovniku.jpeg",
+      "palette": ["#3766a0","#934d40"]
     },
     {
       "title": "Take Me Out",
@@ -44,7 +52,9 @@ if (root) {
       "duration": 286,
       "art": 1,
       "accent": "#f2a93b",
-      "src": "assets/audio/franz-ferdinand-take-me-out.mp3"
+      "src": "assets/audio/franz-ferdinand-take-me-out.mp3",
+      "cover": "assets/images/radio/franz-ferdinand-take-me-out.jpg",
+      "palette": ["#e6892a","#075569"]
     },
     {
       "title": "Выхода нет",
@@ -52,7 +62,9 @@ if (root) {
       "duration": 228,
       "art": 2,
       "accent": "#4cd964",
-      "src": "assets/audio/splin-vyhoda-net.mp3"
+      "src": "assets/audio/splin-vyhoda-net.mp3",
+      "cover": "assets/images/radio/splin-vyhoda-net.webp",
+      "palette": ["#7c0922","#b04e5b"]
     },
     {
       "title": "WWW",
@@ -76,7 +88,9 @@ if (root) {
       "duration": 302,
       "art": 2,
       "accent": "#f2a93b",
-      "src": "assets/audio/uma2rman-prostitsya.mp3"
+      "src": "assets/audio/uma2rman-prostitsya.mp3",
+      "cover": "assets/images/radio/uma2rman-prostitsya.jpg",
+      "palette": ["#8d1a1a","#000070"]
     },
     {
       "title": "Половинка",
@@ -84,7 +98,9 @@ if (root) {
       "duration": 171,
       "art": 0,
       "accent": "#4cd964",
-      "src": "assets/audio/tancy-minus-polovinka.mp3"
+      "src": "assets/audio/tancy-minus-polovinka.mp3",
+      "cover": "assets/images/radio/tancy-minus-polovinka.webp",
+      "palette": ["#7b1e0a","#bf80ff"]
     },
     {
       "title": "Feel Good Inc.",
@@ -92,7 +108,9 @@ if (root) {
       "duration": 224,
       "art": 1,
       "accent": "#ff7a5c",
-      "src": "assets/audio/gorillaz-feel-good-inc.mp3"
+      "src": "assets/audio/gorillaz-feel-good-inc.mp3",
+      "cover": "assets/images/radio/gorillaz-feel-good-inc.jpeg",
+      "palette": ["#005885","#bfbfbf"]
     },
     {
       "title": "Моя игра",
@@ -100,7 +118,9 @@ if (root) {
       "duration": 271,
       "art": 2,
       "accent": "#5b8cff",
-      "src": "assets/audio/basta-moya-igra.mp3"
+      "src": "assets/audio/basta-moya-igra.mp3",
+      "cover": "assets/images/radio/basta-moya-igra.jpeg",
+      "palette": ["#a4936e","#bfbfbf"]
     },
     {
       "title": "Ты узнаешь её",
@@ -108,7 +128,9 @@ if (root) {
       "duration": 280,
       "art": 0,
       "accent": "#f2a93b",
-      "src": "assets/audio/korni-ty-uznaesh-eyo.mp3"
+      "src": "assets/audio/korni-ty-uznaesh-eyo.mp3",
+      "cover": "assets/images/radio/korni-ty-uznaesh-eyo.webp",
+      "palette": ["#b41301","#cfbcb0"]
     },
     {
       "title": "I Bet You Look Good on the Dancefloor",
@@ -116,7 +138,9 @@ if (root) {
       "duration": 177,
       "art": 1,
       "accent": "#4cd964",
-      "src": "assets/audio/arctic-monkeys-dancefloor.mp3"
+      "src": "assets/audio/arctic-monkeys-dancefloor.mp3",
+      "cover": "assets/images/radio/arctic-monkeys-dancefloor.jpeg",
+      "palette": ["#749192","#284648"]
     },
     {
       "title": "Хочешь?",
@@ -124,7 +148,9 @@ if (root) {
       "duration": 188,
       "art": 2,
       "accent": "#ff7a5c",
-      "src": "assets/audio/zemfira-hochesh.mp3"
+      "src": "assets/audio/zemfira-hochesh.mp3",
+      "cover": "assets/images/radio/zemfira-hochesh.jpg",
+      "palette": ["#888c8f","#bdbfc2"]
     },
     {
       "title": "Numb",
@@ -132,7 +158,9 @@ if (root) {
       "duration": 235,
       "art": 0,
       "accent": "#5b8cff",
-      "src": "assets/audio/linkin-park-numb.mp3"
+      "src": "assets/audio/linkin-park-numb.mp3",
+      "cover": "assets/images/radio/linkin-park-numb.webp",
+      "palette": ["#a59578","#703800"]
     },
     {
       "title": "Пей пиво",
@@ -140,7 +168,9 @@ if (root) {
       "duration": 65,
       "art": 1,
       "accent": "#f2a93b",
-      "src": "assets/audio/diskoteka-avariya-pey-pivo.mp3"
+      "src": "assets/audio/diskoteka-avariya-pey-pivo.mp3",
+      "cover": "assets/images/radio/diskoteka-avariya-pey-pivo.jpeg",
+      "palette": ["#da0236","#fdd182"]
     },
     {
       "title": "Hey Ya!",
@@ -148,7 +178,9 @@ if (root) {
       "duration": 289,
       "art": 2,
       "accent": "#4cd964",
-      "src": "assets/audio/outkast-hey-ya.mp3"
+      "src": "assets/audio/outkast-hey-ya.mp3",
+      "cover": "assets/images/radio/outkast-hey-ya.jpeg",
+      "palette": ["#d21c24","#dda3a1"]
     },
     {
       "title": "Club Foot",
@@ -156,18 +188,22 @@ if (root) {
       "duration": 210,
       "art": 0,
       "accent": "#ff7a5c",
-      "src": "assets/audio/kasabian-club-foot.mp3"
+      "src": "assets/audio/kasabian-club-foot.mp3",
+      "cover": "assets/images/radio/kasabian-club-foot.jpg",
+      "palette": ["#bfbfbf","#5c5b5b"]
     }
   ]
   const player = initPlayer(root, tracks, { pulse: true, scratch: true, playlist: true })
   // плейлист: клик по строке — включить этот трек; активная строка подсвечена
   const picks = [...document.querySelectorAll(".radio__pick")]
   picks.forEach((b) => b.addEventListener("click", () => player.select(+b.dataset.track)))
-  root.addEventListener("pl:track", ({ detail: { index } }) => {
+  function updateTrack(index) {
     picks.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.track === index)))
     root.querySelector(".anketa__cover")?.remove()
     root.classList.remove("pl-has-cover")
-    const { cover } = tracks[index]
+    const { cover, accent, palette = [accent, accent] } = tracks[index]
+    root.style.setProperty("--radio-color-a", palette[0])
+    root.style.setProperty("--radio-color-b", palette[1])
     if (!cover) return
     const image = document.createElement("img")
     image.className = "anketa__cover"
@@ -180,7 +216,9 @@ if (root) {
     image.src = cover
     root.querySelector(".pl-deck").append(image)
     root.classList.add("pl-has-cover")
-  })
+  }
+  root.addEventListener("pl:track", ({ detail: { index } }) => updateTrack(index))
+  updateTrack(0)
   document.addEventListener("play", (e) => { if (e.target instanceof HTMLVideoElement && !e.target.muted) player.pause() }, true)
   document.addEventListener("volumechange", (e) => { if (e.target instanceof HTMLVideoElement && !e.target.muted && !e.target.paused) player.pause() }, true)
   const stage = root.parentElement

@@ -309,7 +309,30 @@
 .anketa__player--radio.pl-has-cover .pl-disc { width: 66%; right: 1%; }
 .anketa__player--radio.pl-has-cover .pl-deck { aspect-ratio: 1.51; }
 
-#radioPlayer:not(.anketa__player) .anketa__cover { display: none; }
+#radioPlayer.pl-has-cover:not(.anketa__player) .pl-deck {
+  width: clamp(110px, 42%, 162px);
+  height: auto;
+  aspect-ratio: 1.48;
+}
+#radioPlayer.pl-has-cover:not(.anketa__player) .pl-disc {
+  position: absolute;
+  width: 68%;
+  height: auto;
+  aspect-ratio: 1;
+  right: 0;
+}
+#radioPlayer:not(.anketa__player) .anketa__cover {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 68%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 9px;
+  pointer-events: none;
+  box-shadow: 4px 7px 16px #0007;
+}
+#radioPlayer.pl-has-cover:not(.anketa__player) .pl-arm { z-index: 1; right: -3%; }
 
 /* Keep the radio's lighting visible in both the section and the mini player. */
 #radioPlayer.pl { overflow: hidden; }
@@ -322,7 +345,12 @@
   pointer-events: none;
   border-radius: inherit;
   background:
-    radial-gradient(ellipse at 2% 94%, color-mix(in srgb, var(--pl-accent) 78%, #2f123e), transparent 70%),
-    radial-gradient(ellipse at 98% 4%, color-mix(in srgb, var(--pl-accent) 60%, #8d2665), transparent 60%);
-  opacity: calc(.22 + var(--pl-beat, 0) * .68);
+    radial-gradient(ellipse at 8% 92%, var(--radio-color-a, var(--pl-accent)), transparent 69%),
+    radial-gradient(ellipse at 90% 6%, var(--radio-color-b, var(--pl-accent)), transparent 68%);
+  opacity: calc(.30 + var(--pl-beat, 0) * .60);
+  transition: opacity 260ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #radioPlayer.pl::before { transition: none; }
 }

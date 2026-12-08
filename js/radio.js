@@ -72,7 +72,9 @@ if (root) {
       "duration": 167,
       "art": 0,
       "accent": "#ff7a5c",
-      "src": "assets/audio/leningrad-www.mp3"
+      "src": "assets/audio/leningrad-www.mp3",
+      "cover": "assets/images/radio/leningrad-www.webp",
+      "palette": ["#d8caa6","#283348"]
     },
     {
       "title": "Seven Nation Army",
@@ -80,7 +82,9 @@ if (root) {
       "duration": 239,
       "art": 1,
       "accent": "#5b8cff",
-      "src": "assets/audio/white-stripes-seven-nation-army.mp3"
+      "src": "assets/audio/white-stripes-seven-nation-army.mp3",
+      "cover": "assets/images/radio/white-stripes-seven-nation-army.jpeg",
+      "palette": ["#ed3625","#000070"]
     },
     {
       "title": "Проститься",

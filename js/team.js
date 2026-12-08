@@ -27,51 +27,65 @@ if (list) {
       { duration: DUR, easing: "cubic-bezier(.2,.7,.2,1)" }).finished.then(() => { el.style.overflow = "" })
   }
 
-  const karaokePlayers = new WeakMap()
+  let activeKaraoke = null
 
-  function stopKaraoke(panel) {
-    const button = panel.querySelector("[data-karaoke-play]")
-    if (!button) return
-    const state = karaokePlayers.get(button)
-    if (!state) return
-    state.player?.pause()
-    state.player?.hide()
+  function stopKaraoke(state, returnFocus = false) {
+    state.player.hide()
     state.root.hidden = true
-    button.setAttribute("aria-expanded", "false")
-    button.textContent = "▶ Проиграть"
+    state.button.setAttribute("aria-expanded", "false")
+    state.button.textContent = "▶ Проиграть"
+    activeKaraoke = null
+    if (returnFocus) {
+      const target = state.button.closest(".anketa").hidden
+        ? state.button.closest(".bati__item").querySelector(".buddy__open")
+        : state.button
+      target.focus({ preventScroll: true })
+    }
   }
 
   list.querySelectorAll("[data-karaoke-play]").forEach((button) => {
     const playerRoot = document.getElementById(button.getAttribute("aria-controls"))
     if (!playerRoot) return
     const { cover, ...track } = JSON.parse(button.dataset.karaokePlay)
-    const panel = button.closest(".anketa")
-    const state = { root: playerRoot, player: null }
-    karaokePlayers.set(button, state)
+    playerRoot.setAttribute("role", "region")
+    playerRoot.setAttribute("aria-label", `Плеер — ${track.title}`)
+    document.body.append(playerRoot)
+
+    const state = { root: playerRoot, button, player: null }
+    const dismiss = document.createElement("button")
+    dismiss.type = "button"
+    dismiss.className = "anketa__dismiss"
+    dismiss.textContent = "×"
+    dismiss.setAttribute("aria-label", "Закрыть плеер")
+    dismiss.addEventListener("click", () => stopKaraoke(state, true))
+
     button.hidden = false
     button.addEventListener("click", () => {
-      if (!playerRoot.hidden) {
-        stopKaraoke(panel)
-      } else {
-        playerRoot.hidden = false
-        if (!state.player) {
-          state.player = initPlayer(playerRoot, [track], { scratch: true })
-          if (cover) {
-            const image = document.createElement("img")
-            image.className = "anketa__cover"
-            image.alt = "Обложка альбома"
-            image.width = image.height = 144
-            image.addEventListener("error", () => image.remove(), { once: true })
-            image.src = cover
-            playerRoot.querySelector(".pl-deck").append(image)
-          }
-        }
-        state.player.show()
-        state.player.select(0)
-        button.setAttribute("aria-expanded", "true")
-        button.textContent = "■ Закрыть плеер"
+      if (activeKaraoke === state) {
+        stopKaraoke(state)
+        return
       }
-      window.ScrollTrigger?.refresh()
+      if (activeKaraoke) stopKaraoke(activeKaraoke)
+      playerRoot.hidden = false
+      if (!state.player) {
+        state.player = initPlayer(playerRoot, [track], { scratch: true })
+        playerRoot.prepend(dismiss)
+        if (cover) {
+          const image = document.createElement("img")
+          image.className = "anketa__cover"
+          image.alt = "Обложка альбома"
+          image.width = image.height = 144
+          image.addEventListener("error", () => image.remove(), { once: true })
+          image.src = cover
+          playerRoot.querySelector(".pl-deck").append(image)
+        }
+      }
+      activeKaraoke = state
+      state.player.show()
+      state.player.select(0)
+      button.setAttribute("aria-expanded", "true")
+      button.textContent = "■ Закрыть плеер"
+      dismiss.focus({ preventScroll: true })
     })
   })
 
@@ -81,7 +95,6 @@ if (list) {
     it.classList.remove("is-open")
     if (!instant) await animateHeight(panel, panel.offsetHeight, 0)
     panel.hidden = true
-    stopKaraoke(panel)
     if (open === it) { open = null; list.classList.remove("has-open") }
     if (focus) btn.focus({ preventScroll: true })
   }
@@ -119,9 +132,15 @@ if (list) {
   })
   // перехват на погружении: пока открыто окно брони или меню, Esc закрывает их, а не анкету
   addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || !open) return
+    if (e.key !== "Escape") return
     if ([...document.querySelectorAll("ui-dialog")].some((d) => d.open)) return
-    e.preventDefault(); run(() => close(open))
+    if (activeKaraoke?.root.contains(document.activeElement)) {
+      e.preventDefault()
+      stopKaraoke(activeKaraoke, true)
+    } else if (open) {
+      e.preventDefault()
+      run(() => close(open))
+    }
   }, true)
 
   /* ---------- чекбокс «Звук при входе друга» — та же логика, что у старого переключателя */

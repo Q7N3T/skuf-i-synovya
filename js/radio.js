@@ -1,6 +1,6 @@
 // «Скуф FM»: плеер «Сейчас играет» из презентации — на сайте. Звук — настоящий, только по нажатию «Играть» или по клику на трек (без автозапуска).
 // Если на странице заиграло видео со звуком, радио встаёт на паузу. Анимация идёт, только пока блок на экране.
-import { initPlayer } from "./deck-ui.js?v=fm-dock2"
+import { initPlayer } from "./deck-ui.js?v=fm-flow3"
 import { addDockControls } from "./player-dock.js?v=1"
 
 const root = document.getElementById("radioPlayer")
@@ -184,23 +184,50 @@ if (root) {
   document.addEventListener("play", (e) => { if (e.target instanceof HTMLVideoElement && !e.target.muted) player.pause() }, true)
   document.addEventListener("volumechange", (e) => { if (e.target instanceof HTMLVideoElement && !e.target.muted && !e.target.paused) player.pause() }, true)
   const stage = root.parentElement
+  const section = stage.closest(".section--radio")
   const dock = addDockControls(root, () => closeDock(true))
-  let trigger
+  const motion = matchMedia("(prefers-reduced-motion: reduce)")
+  let trigger, transition
+  let started = false
+  let visible = false
+
+  function movePlayer(floating) {
+    if (floating === (root.parentElement !== stage)) return
+    const focused = root.contains(document.activeElement) ? document.activeElement : null
+    const previous = root.getBoundingClientRect()
+    transition?.cancel()
+    if (floating) stage.style.minHeight = `${stage.offsetHeight}px`
+    root.classList.toggle("anketa__player", floating)
+    root.classList.toggle("anketa__player--radio", floating)
+    if (floating) document.body.append(root)
+    else {
+      dock.reset()
+      stage.append(root)
+      stage.style.removeProperty("min-height")
+    }
+    const next = root.getBoundingClientRect()
+    if (focused && focused !== dock.dismiss) focused.focus({ preventScroll: true })
+    if (motion.matches || !root.animate || !previous.width || !next.width) return
+    const x = Math.max(-previous.width + 32, Math.min(innerWidth - 32, previous.left)) - next.left
+    const y = Math.max(-previous.height + 24, Math.min(innerHeight - 24, previous.top)) - next.top
+    transition = root.animate([
+      { transformOrigin: "0 0", transform: `translate(${x}px, ${y}px) scale(${previous.width / next.width}, ${previous.height / next.height})` },
+      { transformOrigin: "0 0", transform: "none" },
+    ], { duration: 440, easing: "cubic-bezier(.2,.8,.25,1)" })
+  }
+
   function closeDock(returnFocus = false) {
-    player.hide()
-    root.classList.remove("anketa__player", "anketa__player--radio")
-    dock.reset()
-    stage.append(root)
+    started = false
+    player.pause()
+    movePlayer(false)
+    if (!visible) player.hide()
     if (returnFocus) (trigger ?? root.querySelector('[data-a="play"]')).focus({ preventScroll: true })
   }
+
   picks.forEach((b) => b.addEventListener("click", () => { trigger = b }, { capture: true }))
   root.addEventListener("pl:play", () => {
-    if (root.parentElement === stage) {
-      root.classList.add("anketa__player", "anketa__player--radio")
-      document.body.append(root)
-      player.show()
-      if (stage.contains(document.activeElement) || document.activeElement === trigger) dock.dismiss.focus({ preventScroll: true })
-    }
+    started = true
+    player.show()
   })
   root.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && root.classList.contains("anketa__player")) {
@@ -209,10 +236,12 @@ if (root) {
     }
   })
   document.addEventListener("pl:play", (event) => {
-    if (event.target !== root && root.parentElement !== stage) closeDock()
+    if (event.target !== root && started) closeDock()
   })
-  new IntersectionObserver(([e]) => {
-    if (root.parentElement !== stage || e.isIntersecting) player.show()
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    movePlayer(started && !visible)
+    if (started || visible) player.show()
     else player.hide()
-  }, { rootMargin: "100px" }).observe(stage)
+  }).observe(section ?? stage)
 }

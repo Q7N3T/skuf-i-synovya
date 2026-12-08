@@ -310,3 +310,19 @@
 .anketa__player--radio.pl-has-cover .pl-deck { aspect-ratio: 1.51; }
 
 #radioPlayer:not(.anketa__player) .anketa__cover { display: none; }
+
+/* Keep the radio's lighting visible in both the section and the mini player. */
+#radioPlayer.pl { overflow: hidden; }
+#radioPlayer.anketa__player { overflow: auto; }
+#radioPlayer.pl::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 2% 94%, color-mix(in srgb, var(--pl-accent) 78%, #2f123e), transparent 70%),
+    radial-gradient(ellipse at 98% 4%, color-mix(in srgb, var(--pl-accent) 60%, #8d2665), transparent 60%);
+  opacity: calc(.22 + var(--pl-beat, 0) * .68);
+}

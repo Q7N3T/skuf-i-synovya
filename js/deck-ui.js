@@ -482,8 +482,8 @@ export function initPlayer(root, tracks, opts = {}) {
       for (let i = 1; i <= count; i++) level += bins[i] / (255 * count)
     }
     lowAverage += (level - lowAverage) * 0.11
-    const target = Math.min(1, level * 0.45 + Math.max(0, level - lowAverage) * 2)
-    glow += (target - glow) * (target > glow ? 0.55 : 0.25)
+    const target = Math.min(1, level * 0.55 + Math.max(0, level - lowAverage) * 4.2)
+    glow += (target - glow) * (target > glow ? 0.8 : 0.19)
     root.style.setProperty("--pl-beat", glow.toFixed(3))
   }
   let rafP = 0, lastP = 0

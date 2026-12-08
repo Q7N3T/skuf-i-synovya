@@ -85,7 +85,7 @@ html:has(.header.is-hidden) .mtabs { top: 0; }
 .msec__cta { margin-top: var(--s-3); }
 
 /* ---------- Сеты — крупнее остальных */
-.msets { display: grid; gap: var(--s-2); margin-top: var(--s-3); }
+.msets { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); margin-top: var(--s-3); }
 @media (min-width: 900px) { .msets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .mset {
   position: relative; display: grid; grid-template-rows: auto auto 1fr auto auto auto; gap: 8px; padding: var(--s-3);
@@ -101,7 +101,7 @@ html:has(.header.is-hidden) .mtabs { top: 0; }
 .mset__list li { position: relative; padding-left: 1.2em; font-size: var(--fs-sm); }
 .mset__list li::before { content: "+"; position: absolute; left: 0; color: var(--c-amber); font-weight: 700; }
 .mset__desc { color: var(--c-muted); font-size: var(--fs-sm); }
-.mset__foot { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-1); padding-top: 10px; border-top: 1px dashed rgb(185 171 151 / 0.3); }
+.mset__foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1); padding-top: 10px; border-top: 1px dashed rgb(185 171 151 / 0.3); }
 .mset__full { color: var(--c-muted); font-size: var(--fs-sm); }
 .mset__price { font-family: var(--f-display); font-weight: 900; font-size: var(--fs-xl); color: var(--c-amber); white-space: nowrap; }
 .mset__book {

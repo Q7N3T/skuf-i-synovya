@@ -170,4 +170,26 @@
 }
 .anketa__play:hover { color: var(--c-foam); }
 .anketa__player { width: min(100%, 560px); margin-top: 12px; }
-.anketa__player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 0; border-radius: var(--r-md); }
+.anketa__player.pl { width: min(100%, 560px); padding: clamp(14px, 3vw, 24px); }
+.anketa__player[hidden] { display: none; }
+.anketa__player .pl-top {
+  display: grid;
+  grid-template-columns: minmax(0, 144px) minmax(0, 144px);
+  align-items: center;
+  justify-content: center;
+  gap: 12px clamp(14px, 4vw, 28px);
+}
+.anketa__player .pl-deck { width: 100%; height: auto; aspect-ratio: 1; }
+.anketa__player .pl-meta { grid-row: 2; grid-column: 1 / -1; text-align: center; }
+.anketa__player .pl-now { justify-content: center; }
+.anketa__player .anketa__cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--c-line);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.28);
+}
+.anketa__player [data-a="prev"], .anketa__player [data-a="next"] { display: none; }

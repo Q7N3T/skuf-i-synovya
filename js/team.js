@@ -1,3 +1,4 @@
+import { initPlayer } from "./deck-ui.js?v=202611241505"
 // «Наши бати» — «Топ-5 друзей» 2007 года.
 // Карточка открывает анкету (одна за раз): на десктопе — широкой панелью под рядом карточек, на телефоне — под своей карточкой.
 // Звук «о-оу» — при раскрытии анкеты, если включён.
@@ -26,34 +27,49 @@ if (list) {
       { duration: DUR, easing: "cubic-bezier(.2,.7,.2,1)" }).finished.then(() => { el.style.overflow = "" })
   }
 
+  const karaokePlayers = new WeakMap()
+
   function stopKaraoke(panel) {
     const button = panel.querySelector("[data-karaoke-play]")
     if (!button) return
-    const player = document.getElementById(button.getAttribute("aria-controls"))
-    player.replaceChildren()
-    player.hidden = true
+    const state = karaokePlayers.get(button)
+    if (!state) return
+    state.player?.pause()
+    state.player?.hide()
+    state.root.hidden = true
     button.setAttribute("aria-expanded", "false")
     button.textContent = "▶ Проиграть"
   }
 
   list.querySelectorAll("[data-karaoke-play]").forEach((button) => {
-    const player = document.getElementById(button.getAttribute("aria-controls"))
-    const video = button.dataset.karaokePlay
-    if (!player || !/^[a-zA-Z0-9_-]{11}$/.test(video)) return
+    const playerRoot = document.getElementById(button.getAttribute("aria-controls"))
+    if (!playerRoot) return
+    const { cover, ...track } = JSON.parse(button.dataset.karaokePlay)
+    const panel = button.closest(".anketa")
+    const state = { root: playerRoot, player: null }
+    karaokePlayers.set(button, state)
     button.hidden = false
     button.addEventListener("click", () => {
-      if (!player.hidden) {
-        stopKaraoke(button.closest(".anketa"))
+      if (!playerRoot.hidden) {
+        stopKaraoke(panel)
       } else {
-        const iframe = document.createElement("iframe")
-        iframe.src = "https://www.youtube-nocookie.com/embed/" + video + "?autoplay=1&playsinline=1"
-        iframe.title = "Хит в караоке — " + button.previousElementSibling.textContent
-        iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"
-        iframe.allowFullscreen = true
-        player.append(iframe)
-        player.hidden = false
+        playerRoot.hidden = false
+        if (!state.player) {
+          state.player = initPlayer(playerRoot, [track])
+          if (cover) {
+            const image = document.createElement("img")
+            image.className = "anketa__cover"
+            image.alt = "Обложка альбома"
+            image.width = image.height = 144
+            image.addEventListener("error", () => image.remove(), { once: true })
+            image.src = cover
+            playerRoot.querySelector(".pl-top").append(image)
+          }
+        }
+        state.player.show()
+        state.player.select(0)
         button.setAttribute("aria-expanded", "true")
-        button.textContent = "■ Остановить"
+        button.textContent = "■ Закрыть плеер"
       }
       window.ScrollTrigger?.refresh()
     })

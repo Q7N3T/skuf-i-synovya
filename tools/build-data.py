@@ -196,13 +196,14 @@ def team():
         badges = "".join(f'<li><svg aria-hidden="true"><use href="#i-{b["icon"]}"/></svg>{e(nb(b["text"]))}</li>' for b in p["badges"])
         tap = e(nb(p["tap"])) if p["tap"] else f'<span class="anketa__todo">{e(nb(T["todo"]["tap"]))}</span>'
         kar = e(nb(p["karaoke"])) if p["karaoke"] else f'<span class="anketa__todo">{e(nb(T["todo"]["karaoke"]))}</span>'
-        video = p.get("karaoke_video")
-        if p["karaoke"] and video:
+        track = p.get("karaoke_track")
+        if p["karaoke"] and track:
+            player_data = e(json.dumps(track, ensure_ascii=False, separators=(",", ":")))
             player_id = f'karaoke-{e(p["id"])}'
             kar = (
                 f'<div class="anketa__karaoke"><span>{kar}</span>'
                 f'<button class="anketa__play" type="button" aria-expanded="false" aria-controls="{player_id}" '
-                f'data-karaoke-play="{e(video)}" hidden>▶ Проиграть</button></div>'
+                f'data-karaoke-play="{player_data}" hidden>▶ Проиграть</button></div>'
                 f'<div class="anketa__player" id="{player_id}" hidden></div>'
             )
         cards.append(f"""        <li class="bati__item" data-id="{i}">

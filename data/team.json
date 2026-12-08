@@ -14,7 +14,6 @@
       "img": "assets/team/grekov.webp?v=6",
       "tap": "Светлое, нефильтрованное",
       "karaoke": "ДИНАСТИЯ — VILLIAN, madk1d",
-      "karaoke_video": "J7NFL-eOxiQ",
       "badges": [
         {
           "icon": "mug",
@@ -24,7 +23,16 @@
           "icon": "flower",
           "text": "В аське с 2007-го"
         }
-      ]
+      ],
+      "karaoke_track": {
+        "src": "assets/audio/dinastiya.mp3",
+        "cover": "assets/images/dinastiya-cover.jpeg",
+        "title": "ДИНАСТИЯ",
+        "artist": "VILLIAN, madk1d",
+        "duration": 150.425,
+        "art": 1,
+        "accent": "#c74c38"
+      }
     },
     {
       "id": "dolnikov",

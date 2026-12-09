@@ -90,9 +90,10 @@
 .s-quote .mono { margin-top: 16px; font-size: 18px; color: var(--c-muted); }
 
 /* ---------- Команда */
-.s-team { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; margin-block: auto; }
+.s-team { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; margin-block: auto; }
 .s-team li { display: grid; gap: 10px; align-content: start; padding: 22px; background: var(--c-bg); border: 1px solid var(--c-line); border-radius: 20px; }
-.s-team img { width: 100%; height: auto; aspect-ratio: 264 / 303; object-fit: cover; border-radius: 6px; border: 1px solid var(--c-line-strong); margin-bottom: 8px; }
+.s-team__portrait { position: relative; }
+.s-team img { display: block; width: 100%; height: auto; aspect-ratio: 1.18; object-fit: cover; object-position: center 32%; image-rendering: pixelated; border-radius: 12px; border: 1px solid var(--c-line-strong); }
 .s-team b { font: 700 24px/1.15 var(--f-display); letter-spacing: -0.02em; min-height: 2.3em; }
 .s-team span { font-size: 18px; line-height: 1.35; color: var(--c-muted); }
 
@@ -347,7 +348,7 @@
 
 /* команда с долями */
 .s-team li { position: relative; }
-.s-team .s-share { position: absolute; top: 30px; right: 30px; padding: 4px 10px; border-radius: 999px; background: var(--c-amber); color: var(--c-on-amber); font: 700 16px var(--f-display); font-style: normal; }
+.s-team .s-share { position: absolute; bottom: 10px; right: 10px; padding: 4px 10px; border-radius: 999px; background: var(--c-amber); color: var(--c-on-amber); font: 700 16px var(--f-display); font-style: normal; }
 .s-team small { font-size: 15px; line-height: 1.35; color: var(--c-muted); opacity: 0.85; }
 .s-team b { min-height: 0; }
 
@@ -494,3 +495,37 @@
 .s-split-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--c-line); font-size: 19px; line-height: 1.3; }
 .s-split-list b { flex: none; font-family: var(--f-mono); font-weight: 500; font-size: 17px; color: var(--c-amber); white-space: nowrap; }
 .s-table--week td:nth-child(n+3), .s-table--week th:nth-child(n+3) { text-align: left; white-space: normal; }
+
+/* Скуф FM: список и обложка используют один плейлист с сайтом. */
+.s-track {
+  display: block; width: 100%; text-align: left; padding: 3px 7px;
+  font: inherit; color: inherit; background: transparent; border: 0; border-radius: 6px; cursor: pointer;
+}
+.s-track:hover, .s-track[aria-pressed="true"] { background: rgb(242 169 59 / 0.13); }
+.s-track[aria-pressed="true"] b { color: var(--c-amber); }
+.s-track:focus-visible { outline: 2px solid var(--c-amber); outline-offset: -1px; }
+.s-tracks { gap: 2px; }
+.s-tracks li::before { top: 3px; }
+.s-player.pl {
+  max-width: 100%;
+  background: #211a17;
+}
+.s-player.pl::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(ellipse at 10% 85%, var(--deck-fm-primary, var(--pl-accent)), transparent 74%),
+    radial-gradient(ellipse at 95% 5%, var(--deck-fm-secondary, var(--pl-accent)), transparent 70%);
+  opacity: calc(.28 + var(--pl-beat, 0) * .55); transition: opacity 260ms ease-out;
+}
+.s-player .pl-deck { width: 156px; height: 110px; }
+.s-player .pl-disc { position: absolute; width: 110px; height: 110px; right: 0; }
+.s-player .pl-arm { z-index: 2; right: -5px; }
+.s-player__cover {
+  position: absolute; z-index: 1; inset: 0 auto auto 0; width: 110px; height: 110px;
+  border-radius: 8px; object-fit: cover; box-shadow: 4px 5px 16px #0007; pointer-events: none;
+}
+.s-player .pl-title {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  font-size: 17px; line-height: 1.2; block-size: 3.6em; white-space: normal; overflow-wrap: anywhere;
+}
+.s-player .pl-rpm { border: 1px solid #71594b; border-radius: 999px; padding: 2px 9px; color: #d3bda5; }
+@media (prefers-reduced-motion: reduce) { .s-player.pl::before { transition: none; } }

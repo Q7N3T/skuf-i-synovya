@@ -189,3 +189,74 @@ html { scrollbar-gutter: stable; }
 .quiz-secret form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .quiz-secret label { grid-column: 1 / -1; }
 @media (max-width: 500px) { .quiz-secret form { grid-template-columns: minmax(0, 1fr); } }
+
+/* Fir boughs sit behind four light strings. The trim never enters the game dialogs. */
+.quiz--holiday .quiz-header {
+  position: relative; z-index: 1;
+  background: linear-gradient(90deg, #16271e, #1a251d 58%, #30201f);
+  border-image: none; border-color: #786348;
+}
+.quiz--holiday .quiz-main { padding-top: clamp(14px, 3vw, 35px); }
+.garland { position: relative; height: clamp(40px, 6vw, 76px); pointer-events: none; }
+.garland__trim {
+  position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  height: 100%; max-width: 1540px; margin-inline: auto;
+  filter: drop-shadow(0 6px 6px #0006);
+}
+.garland__span {
+  position: relative; display: flex; justify-content: space-evenly;
+  align-items: flex-start; container-type: inline-size;
+}
+.garland__span::before {
+  content: ""; position: absolute; inset: -2px -2px 14px; 
+  background:
+    repeating-linear-gradient(31deg, transparent 0 5px, #75846855 6px 7px, transparent 8px 11px),
+    repeating-linear-gradient(-31deg, #193a28 0 3px, #2d563a 3px 6px, #112b20 6px 10px);
+  clip-path: polygon(0 0,100% 0,100% 56%,94% 53%,96% 76%,88% 64%,89% 91%,81% 75%,76% 93%,72% 77%,65% 100%,62% 78%,56% 93%,50% 80%,46% 100%,39% 85%,33% 93%,30% 73%,24% 85%,21% 70%,13% 88%,13% 64%,5% 74%,7% 53%,0 58%);
+}
+.garland__span:nth-child(even)::before { transform: scaleX(-1); }
+.garland__span::after {
+  content: ""; position: absolute; inset: 0 0 auto; height: clamp(15px, 9.5cqw, 32px);
+  border-bottom: 2px solid #14241b; border-radius: 0 0 50% 50%;
+  z-index: 0;
+}
+.garland__span i {
+  --light: #ffd789; --tilt: 0deg;
+  position: relative; z-index: 1;
+  display: block; width: clamp(5px, 3.8cqw, 12px); height: clamp(8px, 5.2cqw, 17px);
+  margin-top: clamp(15px, 9.5cqw, 32px);
+  border-radius: 50% 50% 56% 56%;
+  transform: translateY(var(--dip, 0px)) rotate(var(--tilt));
+  background: radial-gradient(ellipse at 42% 34%, #fff8df 3%, var(--light) 44%, #a34a32 115%);
+  box-shadow: 0 0 5px var(--light), 0 0 16px -1px var(--light);
+}
+.garland__span i::before {
+  content: ""; position: absolute; inset: -3px 14% auto; height: 4px;
+  background: #39423b; border-radius: 1px; box-shadow: 0 -1px 0 #121b14;
+}
+.garland__span i:nth-child(1) { --dip: clamp(-16px, -4cqw, -5px); --tilt: 20deg; }
+.garland__span i:nth-child(2) { --dip: -2px; --tilt: 8deg; --light: #f27b6e; }
+.garland__span i:nth-child(4) { --dip: -2px; --tilt: -8deg; --light: #95daab; }
+.garland__span i:nth-child(5) { --dip: clamp(-16px, -4cqw, -5px); --tilt: -20deg; }
+.garland__span:nth-child(even) i:nth-child(2) { --light: #95daab; }
+.garland__span:nth-child(even) i:nth-child(4) { --light: #f27b6e; }
+.garland__bow {
+  position: absolute; z-index: 2; left: 50%; top: 44%;
+  width: 14px; height: 13px; border-radius: 4px; transform: translate(-50%, -50%) rotate(-7deg);
+  background: linear-gradient(120deg, #792520, #e17869 52%, #8c282c 83%);
+  box-shadow: 0 2px 6px #0008;
+}
+.garland__bow::before, .garland__bow::after {
+  content: ""; position: absolute; top: -7px; width: 30px; height: 24px;
+  background: radial-gradient(ellipse at 42% 47%, #ee8c78, #b64943 50%, #6f2127);
+  border: 1px solid #df7461; border-radius: 44% 15% 34% 20%;
+  transform: rotate(17deg);
+}
+.garland__bow::before { right: 86%; }
+.garland__bow::after { left: 86%; transform: scaleX(-1) rotate(17deg); }
+@media (max-width: 520px) {
+  .garland__trim { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .garland__span:nth-child(n + 3) { display: none; }
+  .garland__bow { width: 10px; height: 10px; }
+  .garland__bow::before, .garland__bow::after { width: 20px; height: 16px; top: -3px; }
+}

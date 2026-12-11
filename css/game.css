@@ -207,14 +207,14 @@ html { scrollbar-gutter: stable; }
   position: relative; display: flex; justify-content: space-evenly;
   align-items: flex-start; container-type: inline-size;
 }
-.garland__span::before {
-  content: ""; position: absolute; inset: -2px -2px 14px; 
-  background:
-    repeating-linear-gradient(31deg, transparent 0 5px, #75846855 6px 7px, transparent 8px 11px),
-    repeating-linear-gradient(-31deg, #193a28 0 3px, #2d563a 3px 6px, #112b20 6px 10px);
-  clip-path: polygon(0 0,100% 0,100% 56%,94% 53%,96% 76%,88% 64%,89% 91%,81% 75%,76% 93%,72% 77%,65% 100%,62% 78%,56% 93%,50% 80%,46% 100%,39% 85%,33% 93%,30% 73%,24% 85%,21% 70%,13% 88%,13% 64%,5% 74%,7% 53%,0 58%);
+.garland__trim::before {
+  content: ""; position: absolute; inset: 0 0 4px;
+  background: url("../assets/images/quiz-fir-garland.webp") center top / 100% 100% no-repeat;
+  pointer-events: none;
 }
-.garland__span:nth-child(even)::before { transform: scaleX(-1); }
+@media (max-width: 520px) {
+  .garland__trim::before { background-size: auto 100%; }
+}
 .garland__span::after {
   content: ""; position: absolute; inset: 0 0 auto; height: clamp(15px, 9.5cqw, 32px);
   border-bottom: 2px solid #14241b; border-radius: 0 0 50% 50%;

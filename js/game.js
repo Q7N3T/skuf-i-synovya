@@ -1,0 +1,243 @@
+import { rounds } from './game-questions.js?v=1'
+
+const $ = id => document.getElementById(id)
+const storageKey = 'skuf-bar-law-v1'
+const dialog = $('question-dialog')
+const count = $('team-count')
+const format = new Intl.NumberFormat('ru-RU')
+let state = null
+let history = []
+let current = null
+let timerId = 0
+
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey))
+  if (saved?.state?.teams?.length >= 2 && rounds[saved.state.round]) {
+    state = saved.state
+    history = saved.history ?? []
+  }
+} catch { /* Storage is optional. */ }
+
+function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify({ state, history })) } catch { /* Continue in memory. */ }
+}
+
+function update(change) {
+  history.push(structuredClone(state))
+  change()
+  save()
+  render()
+}
+
+function renderInputs(names = []) {
+  $('team-inputs').replaceChildren()
+  for (let i = 0; i < Number(count.value); i++) {
+    const label = document.createElement('label')
+    label.textContent = `Команда ${i + 1}`
+    const input = document.createElement('input')
+    input.name = 'team'
+    input.placeholder = label.textContent
+    input.maxLength = 36
+    input.value = names[i] ?? ''
+    label.append(input)
+    $('team-inputs').append(label)
+  }
+}
+
+function make(tag, label, className) {
+  const el = document.createElement(tag)
+  el.textContent = label
+  if (className) el.className = className
+  return el
+}
+
+function render() {
+  $('setup').hidden = Boolean(state)
+  $('play').hidden = !state
+  if (!state) return
+
+  const round = rounds[state.round]
+  $('round-number').textContent = `Тур ${state.round + 1} из ${rounds.length}`
+  $('round-name').textContent = round.title
+  const used = state.used.filter(id => id.startsWith(`${state.round}:`)).length
+  $('progress').textContent = `${used} из ${round.topics.length * round.values.length} сыграно`
+  $('board').hidden = state.finished
+  $('result').hidden = !state.finished
+  $('turn').textContent = state.finished ? 'Игра завершена' : `Выбирает: ${state.teams[state.turn].name}`
+  $('advance').hidden = state.finished
+  $('advance').textContent = state.round === rounds.length - 1 ? 'Подвести итоги' : 'Перейти ко второму туру'
+  $('undo').disabled = history.length === 0
+
+  $('board').replaceChildren(...round.topics.map((topic, category) => {
+    const column = make('section', '', 'quiz-category')
+    column.append(make('h3', topic.name))
+    topic.questions.forEach((question, row) => {
+      const id = `${state.round}:${category}:${row}`
+      const spent = state.used.includes(id)
+      const value = round.values[row]
+      const button = make('button', spent ? '✓' : format.format(value), 'quiz-cell')
+      button.type = 'button'
+      button.disabled = spent
+      button.dataset.question = id
+      button.setAttribute('aria-label', `${topic.name}, ${value} баллов${spent ? ', сыграно' : ''}`)
+      button.addEventListener('click', () => openQuestion({ id, question, value, topic: topic.name }))
+      column.append(button)
+    })
+    return column
+  }))
+
+  $('scores').replaceChildren(...state.teams.map((team, i) => {
+    const li = make('li', '')
+    if (!state.finished && i === state.turn) li.setAttribute('aria-current', 'true')
+    li.append(make('span', team.name), make('strong', format.format(team.score)))
+    return li
+  }))
+
+  if (state.finished) {
+    const ranking = [...state.teams].sort((a, b) => b.score - a.score)
+    const winners = ranking.filter(team => team.score === ranking[0].score)
+    const title = winners.length === 1 ? `Победитель – ${winners[0].name}` : `Первое место делят: ${winners.map(team => team.name).join(', ')}`
+    const list = make('ol', '')
+    for (const team of ranking) list.append(make('li', `${team.name} · ${format.format(team.score)}`))
+    $('result').replaceChildren(make('h2', title), list)
+  }
+}
+
+function timerText(seconds) {
+  $('timer').textContent = `0:${String(seconds).padStart(2, '0')}`
+}
+
+function stopTimer() {
+  clearInterval(timerId)
+  timerId = 0
+}
+
+function openQuestion(question) {
+  current = question
+  const [prompt, explanation, url, source] = question.question
+  $('question-meta').textContent = `${question.topic} · ${format.format(question.value)} баллов`
+  $('question-text').textContent = prompt
+  $('answer-text').textContent = explanation
+  $('answer-source').href = url
+  $('answer-source').textContent = source
+  $('answer').hidden = true
+  $('reveal').disabled = false
+  timerText(rounds[state.round].time)
+  $('timer-start').textContent = 'Запустить таймер'
+  $('wrong').hidden = $('correct').hidden = false
+  $('skip').textContent = 'Закрыть без баллов'
+  renderOptions()
+  dialog.showModal()
+  $('question-text').setAttribute('tabindex', '-1')
+  $('question-text').focus()
+}
+
+function renderOptions() {
+  const tried = state.attempts[current.id] || []
+  const select = $('answer-team')
+  select.replaceChildren(...state.teams.map((team, i) => {
+    const option = new Option(tried.includes(i) ? `${team.name} · уже отвечала` : team.name, i)
+    option.disabled = tried.includes(i)
+    return option
+  }))
+  const first = state.teams.findIndex((_, i) => !tried.includes(i))
+  select.value = String(tried.includes(state.turn) ? first : state.turn)
+  $('correct').disabled = $('wrong').disabled = first < 0
+}
+
+function reveal() {
+  stopTimer()
+  $('answer').hidden = false
+  $('reveal').disabled = true
+}
+
+function finish(team = null) {
+  update(() => {
+    if (team !== null) state.teams[team].score += current.value
+    state.used.push(current.id)
+    state.turn = team ?? (state.turn + 1) % state.teams.length
+    delete state.attempts[current.id]
+  })
+  reveal()
+  $('wrong').hidden = $('correct').hidden = true
+  $('skip').textContent = 'К табло'
+  $('skip').focus()
+}
+
+count.addEventListener('change', () => renderInputs(new FormData($('setup-form')).getAll('team')))
+$('setup-form').addEventListener('submit', event => {
+  event.preventDefault()
+  const names = new FormData(event.currentTarget).getAll('team')
+  state = { round: 0, turn: 0, used: [], attempts: {}, finished: false,
+    teams: names.map((name, i) => ({ name: name.trim() || `Команда ${i + 1}`, score: 0 })) }
+  history = []
+  save()
+  render()
+  $('round-name').focus()
+})
+
+$('timer-start').addEventListener('click', () => {
+  stopTimer()
+  const duration = rounds[state.round].time
+  const deadline = Date.now() + duration * 1000
+  timerText(duration)
+  $('timer-start').textContent = 'Перезапустить'
+  timerId = setInterval(() => {
+    const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+    timerText(remaining)
+    if (!remaining) stopTimer()
+  }, 200)
+})
+
+$('wrong').addEventListener('click', () => {
+  const team = Number($('answer-team').value)
+  update(() => {
+    state.teams[team].score -= current.value
+    ;(state.attempts[current.id] ??= []).push(team)
+  })
+  renderOptions()
+})
+$('correct').addEventListener('click', () => finish(Number($('answer-team').value)))
+$('reveal').addEventListener('click', reveal)
+$('skip').addEventListener('click', () => {
+  if (state.used.includes(current.id)) dialog.close()
+  else finish()
+})
+$('close-question').addEventListener('click', () => dialog.close())
+dialog.addEventListener('close', () => {
+  stopTimer()
+  const button = $('board').querySelector(`[data-question="${current.id}"]`)
+  if (button && !button.disabled) button.focus()
+  else ($('board').querySelector('button:not(:disabled)') ?? $('advance')).focus()
+  current = null
+})
+$('undo').addEventListener('click', () => {
+  if (!history.length) return
+  state = history.pop()
+  save()
+  render()
+})
+$('advance').addEventListener('click', () => {
+  const round = rounds[state.round]
+  const allPlayed = state.used.filter(id => id.startsWith(`${state.round}:`)).length === round.topics.length * round.values.length
+  if (!allPlayed && !confirm('В этом туре есть несыгранные вопросы. Продолжить?')) return
+  update(() => {
+    if (state.round === rounds.length - 1) state.finished = true
+    else state.round++
+  })
+  $(state.finished ? 'result' : 'round-name').focus()
+})
+$('reset').addEventListener('click', () => {
+  if (!confirm('Начать заново и обнулить счёт?')) return
+  const names = state.teams.map(team => team.name)
+  count.value = String(names.length)
+  state = null
+  history = []
+  save()
+  renderInputs(names)
+  render()
+  count.focus()
+})
+
+renderInputs()
+render()

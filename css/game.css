@@ -927,7 +927,7 @@ html { scrollbar-gutter: stable; }
 @media (prefers-reduced-motion:no-preference) {
   .quiz-board .quiz-cell { transition:background-color .2s,color .2s,box-shadow .2s,transform .15s; }
 }
-/* Seven independent glass ornaments, cut from one transparent atlas.
+/* Eight independent glass ornaments, with the pivot at the knot on the branch.
    The branch stays clipped while the ornaments can swing from the loops. */
 .festoon { container-type:inline-size; pointer-events:none; position:relative; }
 .festoon .garland { height:max(59px,5.75cqw); }
@@ -935,32 +935,33 @@ html { scrollbar-gutter: stable; }
 .festoon { --fir-art:url("../assets/images/quiz-fir-cookies.png"); --glass-art:url("../assets/images/quiz-six-glass.png"); }
 .glass-row {
   --size:clamp(50px,4.6cqw,168px);
-  position:relative; height:calc(var(--size)*.72);
+  position:relative; height:calc(var(--size)*1.13);
   margin:0; pointer-events:none; z-index:1;
 }
 .charm {
   position:absolute; left:var(--place); bottom:var(--drop,7%);
   height:var(--size); aspect-ratio:var(--ratio);
-  translate:-50% 0; transform-origin:50% -38%;
+  translate:-50% 0; transform-origin:var(--eye,50%) -44%;
   transform:rotate(var(--tilt)); filter:drop-shadow(0 3px 3px #09070380);
 }
 .charm::before {
-  content:""; position:absolute; left:50%; bottom:96%; height:43%; width:clamp(1px,.09cqw,3px);
-  background:linear-gradient(90deg,#9a5c1e,#ffe3a3,#cf9346);
+  content:""; position:absolute; left:var(--eye,50%); bottom:var(--link,94%);
+  height:64%; aspect-ratio:36/80; transform:translateX(-50%); z-index:1;
+  background:center / contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2080%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22gold%22%3E%3Cstop%20stop-color%3D%22%2398521e%22%2F%3E%3Cstop%20offset%3D%22.23%22%20stop-color%3D%22%23ffce66%22%2F%3E%3Cstop%20offset%3D%22.42%22%20stop-color%3D%22%23ffface%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%23ce8128%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff3ac%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22silk%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ff9a79%22%2F%3E%3Cstop%20offset%3D%22.3%22%20stop-color%3D%22%23d73529%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2372101b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M18%2018C0%200%2036%200%2018%2018L18%2065%22%20stroke%3D%22%23542305%22%20stroke-width%3D%226%22%2F%3E%3Cpath%20d%3D%22M18%2018C0%200%2036%200%2018%2018%22%20stroke%3D%22url(%23gold)%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M18%2018V67%22%20stroke%3D%22%23ffca65%22%20stroke-width%3D%223.8%22%2F%3E%3Cpath%20d%3D%22M17%2019V65%22%20stroke%3D%22%23fff9cd%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M18%2023V62%22%20stroke%3D%22%23ac601c%22%20stroke-dasharray%3D%221%205%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%2271%22%20rx%3D%224%22%20ry%3D%227%22%20stroke%3D%22url(%23gold)%22%20stroke-width%3D%223.5%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22url(%23silk)%22%20stroke%3D%22%23791915%22%20d%3D%22M18%2017Q0%203%202%2017T18%2020Q36%2033%2034%2017T18%2017Z%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2213%22%20width%3D%228%22%20height%3D%2210%22%20rx%3D%223%22%20fill%3D%22url(%23gold)%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2259%22%20width%3D%228%22%20height%3D%227%22%20rx%3D%222%22%20fill%3D%22url(%23gold)%22%2F%3E%3C%2Fsvg%3E");
 }
 .charm i {
   display:block; width:100%; height:100%;
   background:var(--glass-art) var(--pos) / var(--scale) auto no-repeat;
 }
-.charm:nth-child(1) { --ratio:350/547; --scale:620.5714%; --pos:1.4819% 48.0226%; --place:8%; --tilt:-5deg; --drop:20%; --delay:-1s; }
-.charm:nth-child(2) { --ratio:350/470; --scale:620.5714%; --pos:21.0209% 51.1811%; --place:22%; --tilt:4deg; --drop:6%; --delay:-3s; }
-.charm:nth-child(3) { --ratio:362/543; --scale:600.0000%; --pos:40.7182% 49.1713%; --place:36%; --tilt:-3deg; --drop:6%; --delay:-2s; }
-.charm:nth-child(4) { --ratio:300/585; --scale:724.0000%; --pos:59.6154% 36.6906%; --place:64%; --tilt:5deg; --drop:16%; --delay:-4s; }
-.charm:nth-child(5) { --ratio:350/526; --scale:620.5714%; --pos:78.5401% 50.0000%; --place:78%; --tilt:-4deg; --drop:16%; --delay:-0s; }
-.charm:nth-child(6) { --ratio:380/509; --scale:571.5789%; --pos:99.6652% 44.1860%; --place:92%; --tilt:4deg; --drop:20%; --delay:-2.7s; }
+.charm:nth-child(1) { --ratio:350/547; --scale:620.5714%; --pos:1.4819% 48.0226%; --place:6.25%; --tilt:-5deg; --drop:20%; --delay:-1s; }
+.charm:nth-child(2) { --ratio:350/470; --scale:620.5714%; --pos:21.0209% 51.1811%; --place:18.75%; --tilt:4deg; --drop:6%; --delay:-3s; }
+.charm:nth-child(3) { --ratio:362/543; --scale:600.0000%; --pos:40.7182% 49.1713%; --place:31.25%; --tilt:-3deg; --drop:6%; --delay:-2s; }
+.charm:nth-child(4) { --ratio:300/585; --scale:724.0000%; --pos:59.6154% 36.6906%; --place:68.75%; --tilt:5deg; --drop:16%; --delay:-4s; }
+.charm:nth-child(5) { --ratio:350/526; --scale:620.5714%; --pos:78.5401% 50.0000%; --place:81.25%; --tilt:-4deg; --drop:16%; --delay:-0s; }
+.charm:nth-child(6) { --ratio:380/509; --scale:571.5789%; --pos:99.6652% 44.1860%; --place:93.75%; --tilt:4deg; --drop:20%; --delay:-2.7s; }
 @container (max-width:979px) {
   .festoon .garland { height:clamp(59px,11.05cqw,108px); }
-  .glass-row { --size:clamp(42px,8cqw,68px); display:flex; justify-content:space-around; }
+  .glass-row { display:flex; justify-content:space-around; }
   .charm { position:relative; left:auto; translate:none; align-self:flex-end; }
 }
 @media (prefers-reduced-motion:no-preference) {
@@ -972,11 +973,18 @@ html { scrollbar-gutter: stable; }
   }
 }
 .charm:nth-child(7) {
-  --ratio:1; --place:50%; --drop:2%; --tilt:1deg; --delay:-1.6s;
+  --ratio:1; --place:56.25%; --drop:2%; --tilt:1deg; --delay:-1.6s;
   --glass-art:url("../assets/images/quiz-rose-glass.png"); --pos:center; --scale:100%;
 }
-.charm:nth-child(7)::before { left:49%; bottom:94%; }
+.charm:nth-child(8) {
+  --ratio:1; --place:43.75%; --tilt:-2deg; --drop:3%; --delay:-3.8s;
+  --glass-art:url("../assets/images/quiz-chestnut-glass.png"); --pos:center; --scale:100%;
+}
+.charm:nth-child(7), .charm:nth-child(8) { --eye:48.8%; }
+.charm:nth-child(7) { --link:92%; }
 @container (max-width:979px) {
-  .charm:nth-child(n+4):not(:nth-child(7)) { order:1; }
-  .glass-row { --size:clamp(38px,10.6cqw,65px); }
+  .glass-row { --size:clamp(28px,9.3cqw,65px); }
+  .charm:nth-child(-n+3) { order:-2; }
+  .charm:nth-child(8) { order:-1; }
+  .charm:nth-child(n+4):nth-child(-n+6) { order:1; }
 }

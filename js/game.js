@@ -1,7 +1,7 @@
-import { rounds } from './game-questions.js?v=1'
+import { rounds } from './game-questions.js?v=2'
 
 const $ = id => document.getElementById(id)
-const storageKey = 'skuf-bar-law-v1'
+const storageKey = 'skuf-bar-law-v2'
 const dialog = $('question-dialog')
 const count = $('team-count')
 const format = new Intl.NumberFormat('ru-RU')
@@ -61,6 +61,7 @@ function render() {
   $('round-name').textContent = round.title
   const used = state.used.filter(id => id.startsWith(`${state.round}:`)).length
   $('progress').textContent = `${used} из ${round.topics.length * round.values.length} сыграно`
+  $('board').style.setProperty('--quiz-columns', round.topics.length)
   $('board').hidden = state.finished
   $('result').hidden = !state.finished
   $('turn').textContent = state.finished ? 'Игра завершена' : `Выбирает: ${state.teams[state.turn].name}`
@@ -89,7 +90,11 @@ function render() {
   $('scores').replaceChildren(...state.teams.map((team, i) => {
     const li = make('li', '')
     if (!state.finished && i === state.turn) li.setAttribute('aria-current', 'true')
-    li.append(make('span', team.name), make('strong', format.format(team.score)))
+    const name = make('span', team.name)
+    name.title = team.name
+    const points = make('strong', format.format(team.score))
+    points.classList.toggle('quiz-score__negative', team.score < 0)
+    li.append(name, points)
     return li
   }))
 
@@ -120,15 +125,19 @@ function openQuestion(question) {
   $('answer-text').textContent = explanation
   $('answer-source').href = url
   $('answer-source').textContent = source
-  $('answer').hidden = true
+  $('answer-label').textContent = 'Ответ скрыт'
+  $('answer-text').hidden = $('answer-source').hidden = true
+  $('wrong').textContent = 'Неверно · −' + format.format(question.value)
+  $('correct').textContent = 'Верно · +' + format.format(question.value)
   $('reveal').disabled = false
   timerText(rounds[state.round].time)
   $('timer-start').textContent = 'Запустить таймер'
-  $('wrong').hidden = $('correct').hidden = false
-  $('skip').textContent = 'Закрыть без баллов'
+  $('timer-start').disabled = false
+  $('skip').textContent = 'Пропустить'
+  $('question-dialog').classList.remove('quiz-dialog--resolved')
   renderOptions()
   dialog.showModal()
-  $('question-text').setAttribute('tabindex', '-1')
+  $('question-content').scrollTop = 0
   $('question-text').focus()
 }
 
@@ -147,7 +156,9 @@ function renderOptions() {
 
 function reveal() {
   stopTimer()
-  $('answer').hidden = false
+  $('timer-start').disabled = true
+  $('answer-label').textContent = 'Разбор'
+  $('answer-text').hidden = $('answer-source').hidden = false
   $('reveal').disabled = true
 }
 
@@ -159,7 +170,8 @@ function finish(team = null) {
     delete state.attempts[current.id]
   })
   reveal()
-  $('wrong').hidden = $('correct').hidden = true
+  $('wrong').disabled = $('correct').disabled = true
+  $('question-dialog').classList.add('quiz-dialog--resolved')
   $('skip').textContent = 'К табло'
   $('skip').focus()
 }
@@ -193,7 +205,8 @@ $('wrong').addEventListener('click', () => {
   const team = Number($('answer-team').value)
   update(() => {
     state.teams[team].score -= current.value
-    ;(state.attempts[current.id] ??= []).push(team)
+    state.attempts[current.id] ??= []
+    state.attempts[current.id].push(team)
   })
   renderOptions()
 })

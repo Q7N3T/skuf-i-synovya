@@ -160,3 +160,32 @@ html { scrollbar-gutter: stable; }
 .quiz-notice .mono { color: #ace2ae; }
 #dismiss-notice { position: absolute; top: 8px; right: 8px; }
 .quiz-sound__bars { color: #f1b666; letter-spacing: .13em; }
+
+.quiz--holiday {
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 14% 0, #263a2b 0, transparent 40rem),
+    radial-gradient(ellipse at 95% 10%, #472624 0, transparent 38rem), #191511;
+}
+.quiz--holiday .quiz-header { border-image: repeating-linear-gradient(105deg, #f8d88d 0 7px, transparent 7px 10px, #b45651 10px 17px, transparent 17px 20px) 1; }
+.quiz--holiday .quiz-category { grid-template-rows: 3.65rem repeat(4, clamp(46px, 6vw, 72px)); }
+.quiz--holiday .quiz-category:nth-child(odd) { background: #222c22; border-color: #445645; }
+.quiz--holiday .quiz-category:nth-child(even) { background: #2e201e; border-color: #694139; }
+.quiz-holiday-toggle[aria-pressed=true] { border-color: #a4d5a5; color: #b7dfb4; }
+.quiz-holiday-toggle { justify-self: end; }
+.quiz-prop--consoles img { display: block; width: min(100%, 220px); height: auto; margin: 8px auto 0; border-radius: 6px; }
+.quiz-prop--calendar { background: #e8dfcb; }
+.quiz-prop--calendar strong { display: block; color: #70292b; font-size: 1.5rem; }
+.quiz-prop--calendar .quiz-calendar-days { margin-block: 6px; padding: 6px; border-block: 1px solid #9c8068; overflow-wrap: anywhere; }
+@media (max-width: 470px) {
+  .quiz-holiday-toggle { order: 2; }
+  .quiz--holiday .quiz-header__inner { padding-block: 8px; }
+  .quiz--holiday .quiz-dialog { gap: 7px; }
+  .quiz--holiday .quiz-effects { gap: 5px; }
+}
+
+.quiz-secret { align-self: center; padding: clamp(14px, 4vw, 30px); border: 1px solid #ac7350; border-radius: 12px; background: #31231e; overflow: auto; max-height: 100%; }
+.quiz-secret h2 { color: #ffcd80; font-size: clamp(1.05rem, 3.5vw, 1.8rem); margin: 0 0 8px; }
+.quiz-secret p { margin: 0 0 16px; }
+.quiz-secret form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.quiz-secret label { grid-column: 1 / -1; }
+@media (max-width: 500px) { .quiz-secret form { grid-template-columns: minmax(0, 1fr); } }

@@ -1,11 +1,21 @@
 const props = {
+  '0:0:1': '<figure class="quiz-prop quiz-prop--archive"><img src="assets/team/grekov.webp?v=6" alt="Пиксельный портрет из архива бара"><figcaption><b>Архив бара</b><p class="mono">2007</p></figcaption></figure>',
+  '1:1:0': '<div class="quiz-prop quiz-prop--calendar"><b>Карточка закупки</b><strong>18 декабря</strong><p>Товар передан. На проверку отвели пять дней.</p><p class="quiz-calendar-days mono">18 · 19 · 20 · 21 · 22 · 23 · 24</p></div>',
   '0:0:0': '<div class="quiz-prop"><b>Касса · чек</b><p>Светлое, 0,5 л · 290 ₽</p><p>«Рыбный день» · 590 ₽</p><p class="mono">ИТОГО · ▓▓▓ ₽</p></div>',
-  '0:0:2': '<figure class="quiz-prop quiz-prop--archive"><img src="assets/team/grekov.webp?v=6" alt="Пиксельный портрет из архива бара"><figcaption><b>Архив бара</b><p class="mono">2007</p></figcaption></figure>',
-  '1:1:0': '<div class="quiz-prop"><b>Доверенность</b><p>ООО «Скуф и сыновья» уполномочивает управляющего подписывать заказы на закупку.</p><p>Место выдачи · Москва<br>Дата выдачи · __________<br>Подпись директора · имеется</p></div>',
+  '0:0:2': '<figure class="quiz-prop quiz-prop--consoles"><b>Игровой уголок бара</b><img src="assets/px/games-collage.webp?v=1" alt="Пиксельная иллюстрация двух приставок и геймпадов"></figure>',
+  '1:3:0': '<div class="quiz-prop"><b>Доверенность</b><p>ООО «Скуф и сыновья» уполномочивает управляющего подписывать заказы на закупку.</p><p>Место выдачи · Москва<br>Дата выдачи · __________<br>Подпись директора · имеется</p></div>',
 }
 const songs = {
+  cartoon: ['assets/audio/gorillaz-feel-good-inc.mp3', 3, 8],
+  pop: ['assets/audio/ruki-vverh-kroshka-moya.mp3', 6, 8],
   radio: ['assets/audio/zveri-rayony-kvartaly.mp3', 2, 8],
   victory: ['assets/audio/dinastiya.mp3', 0, 7],
+}
+const audioCards = {
+  '0:3:0': ['cartoon', 'кто исполняет «Feel Good Inc.»?'],
+  '0:3:1': ['radio', 'кто исполняет «Районы-кварталы»?'],
+  '0:3:2': ['message', 'в честь какого мессенджера назван напиток?'],
+  '0:3:3': ['pop', 'кто исполняет «Крошку мою»?'],
 }
 const sounds = {
   message: [[690, 0, .13], [450, .12, .21]],
@@ -13,7 +23,7 @@ const sounds = {
   stamp: [[93, 0, .14]],
 }
 
-export function setupQuizMedia() {
+export function setupQuizMedia(setBackgroundQuiet) {
   const get = id => document.getElementById(id)
   const panel = get('quiz-media')
   const stamp = get('quiz-stamp')
@@ -26,6 +36,7 @@ export function setupQuizMedia() {
     clearTimeout(clipTimer)
     audio?.pause()
     audio = null
+    setBackgroundQuiet(false)
     celebrate.textContent = '♫ ДИНАСТИЯ'
   }
 
@@ -51,6 +62,7 @@ export function setupQuizMedia() {
 
   async function play(name, completed = () => {}) {
     stop()
+    setBackgroundQuiet(true)
     const token = clipToken
     const [src, start, length] = songs[name]
     try {
@@ -96,7 +108,7 @@ export function setupQuizMedia() {
     celebrate.textContent = '■ Остановить трек'
   })
 
-  function soundCard(kind) {
+  function soundCard([kind, fallback]) {
     panel.innerHTML = '<div class="quiz-sound"><button type="button" class="quiz-secondary">▶ Слушать</button><span class="quiz-sound__bars" aria-hidden="true">▂ ▅ ▃ ▆</span><span role="status"></span></div>'
     const button = panel.querySelector('button')
     const status = panel.querySelector('[role=status]')
@@ -115,9 +127,9 @@ export function setupQuizMedia() {
       }
       button.textContent = '■ Стоп'
       status.textContent = 'Фрагмент трека'
-      void play('radio', ok => {
+      void play(kind, ok => {
         button.textContent = '↻ Повторить'
-        status.textContent = ok ? '' : 'Звук недоступен. Резервный вопрос – кто исполняет «Районы-кварталы»?'
+        status.textContent = ok ? '' : 'Звук недоступен. Резервный вопрос – ' + fallback
       })
     })
   }
@@ -130,17 +142,16 @@ export function setupQuizMedia() {
       hideNotice()
       stamp.hidden = true
       get('quiz-effects').hidden = true
-      panel.hidden = !props[id] && id !== '0:4:1' && id !== '0:4:4'
+      panel.hidden = !props[id] && !audioCards[id]
       panel.innerHTML = props[id] ?? ''
-      if (id === '0:4:1') soundCard('radio')
-      if (id === '0:4:4') soundCard('message')
+      if (audioCards[id]) soundCard(audioCards[id])
       if (id === '0:0:0') effect('receipt')
     },
     reveal(id) {
       stop()
       panel.hidden = true
       get('quiz-effects').hidden = false
-      if (/^(0:[23]|1:[0-4]):/.test(id)) {
+      if (/^(0:[12]|1:[0-4]):/.test(id)) {
         stamp.hidden = false
         stamp.textContent = 'ПРИНЯТО'
         effect('stamp')

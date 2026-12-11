@@ -1,5 +1,8 @@
-import { bank } from './game-questions.js?v=8'
-import { setupQuizMedia } from './quiz-media.js?v=1'
+import { bank } from './game-questions.js?v=10'
+import { setupQuizMedia } from './quiz-media.js?v=2'
+
+import { setupHolidayMusic } from './holiday-music.js'
+const setBackgroundQuiet = setupHolidayMusic(document.getElementById('holiday-music'))
 
 const form = document.getElementById('unlock')
 const input = document.getElementById('key')
@@ -56,9 +59,9 @@ form.addEventListener('submit', async event => {
 function start(rounds) {
 
 const $ = id => document.getElementById(id)
-const storageKey = 'skuf-bar-law-v3'
+const storageKey = 'skuf-bar-law-v4'
 const dialog = $('question-dialog')
-const media = setupQuizMedia()
+const media = setupQuizMedia(setBackgroundQuiet)
 const count = $('team-count')
 const format = new Intl.NumberFormat('ru-RU')
 let state = null
@@ -137,7 +140,7 @@ function render() {
       button.disabled = spent
       button.dataset.question = id
       button.setAttribute('aria-label', `${topic.name}, ${value} баллов${spent ? ', сыграно' : ''}`)
-      button.addEventListener('click', () => openQuestion({ id, question, value, topic: topic.name }))
+      button.addEventListener('click', () => openQuestion({ id, question, value, topic: topic.name, secret: topic.secret === row }))
       column.append(button)
     })
     return column
@@ -176,6 +179,31 @@ function stopTimer() {
 function openQuestion(question) {
   current = { ...question, scrollTop: window.scrollY }
   $('question-meta').textContent = question.topic + ' · ' + format.format(question.value) + ' баллов'
+  const recipient = state.gifts?.[question.id]
+  if (question.secret && recipient === undefined) {
+    $('question-text').textContent = ''
+    $('answer-text').textContent = ''
+    $('answer-source').removeAttribute('href')
+    $('quiz-media').replaceChildren()
+    $('question-content').hidden = $('quiz-judge').hidden = true
+    $('quiz-secret').hidden = false
+    dialog.setAttribute('aria-labelledby', 'secret-title')
+    const select = $('secret-team')
+    select.replaceChildren(new Option('Выбери команду', ''), ...state.teams.flatMap((team, i) =>
+      i === state.turn ? [] : [new Option(team.name, String(i))]))
+    select.value = ''
+    dialog.showModal()
+    $('secret-title').focus({ preventScroll: true })
+    return
+  }
+  showQuestion()
+}
+
+function showQuestion() {
+  const question = current
+  $('quiz-secret').hidden = true
+  $('question-content').hidden = $('quiz-judge').hidden = false
+  dialog.setAttribute('aria-labelledby', 'question-text')
   $('question-text').textContent = question.question[0]
   $('answer-text').textContent = ''
   $('answer-source').removeAttribute('href')
@@ -192,21 +220,23 @@ function openQuestion(question) {
   $('skip').textContent = 'Пропустить'
   $('question-dialog').classList.remove('quiz-dialog--resolved')
   renderOptions()
-  dialog.showModal()
+  if (!dialog.open) dialog.showModal()
   $('question-content').scrollTop = 0
   $('question-text').focus({ preventScroll: true })
 }
 
 function renderOptions() {
   const tried = state.attempts[current.id] || []
+  const recipient = state.gifts?.[current.id]
+  const firstAnswer = recipient !== undefined && !tried.length
   const select = $('answer-team')
   select.replaceChildren(...state.teams.map((team, i) => {
     const option = new Option(tried.includes(i) ? `${team.name} · уже отвечала` : team.name, i)
-    option.disabled = tried.includes(i)
+    option.disabled = tried.includes(i) || (firstAnswer && i !== recipient)
     return option
   }))
   const first = state.teams.findIndex((_, i) => !tried.includes(i))
-  select.value = String(tried.includes(state.turn) ? first : state.turn)
+  select.value = String(firstAnswer ? recipient : tried.includes(state.turn) ? first : state.turn)
   $('correct').disabled = $('wrong').disabled = first < 0
 }
 
@@ -236,6 +266,17 @@ function finish(team = null) {
   $('skip').textContent = 'К табло'
   $('skip').focus({ preventScroll: true })
 }
+
+$('secret-form').addEventListener('submit', event => {
+  event.preventDefault()
+  const value = $('secret-team').value
+  const recipient = Number(value)
+  if (!current?.secret || !value || !state.teams[recipient] || recipient === state.turn) return
+  state.gifts ??= {}
+  state.gifts[current.id] = recipient
+  save()
+  showQuestion()
+})
 
 count.addEventListener('change', () => renderInputs(new FormData($('setup-form')).getAll('team')))
 $('setup-form').addEventListener('submit', event => {

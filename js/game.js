@@ -1,4 +1,4 @@
-import { bank } from './game-questions.js?v=10'
+import { bank } from './game-questions.js?v=17'
 import { setupQuizMedia } from './quiz-media.js?v=2'
 
 import { setupHolidayMusic } from './holiday-music.js?v=3'
@@ -140,7 +140,7 @@ function render() {
       button.disabled = spent
       button.dataset.question = id
       button.setAttribute('aria-label', `${topic.name}, ${value} баллов${spent ? ', сыграно' : ''}`)
-      button.addEventListener('click', () => openQuestion({ id, question, value, topic: topic.name, secret: topic.secret === row }))
+      button.addEventListener('click', () => openQuestion({ id, question, value, topic: topic.name, secret: topic.secret === row, options: topic.options?.[row] }))
       column.append(button)
     })
     return column
@@ -183,6 +183,8 @@ function openQuestion(question) {
   $('question-meta').textContent = question.topic
   $('question-value').textContent = format.format(question.value) + ' баллов'
   $('answer').hidden = true
+  $('question-choices').hidden = true
+  $('question-choices').replaceChildren()
   const recipient = state.gifts?.[question.id]
   if (question.secret && recipient === undefined) {
     $('question-text').textContent = ''
@@ -209,6 +211,16 @@ function showQuestion() {
   $('question-content').hidden = $('quiz-judge').hidden = false
   dialog.setAttribute('aria-labelledby', 'question-text')
   $('question-text').textContent = question.question[0]
+  if (question.options) {
+    const choices = $('question-choices')
+    choices.replaceChildren(...question.options.items.map((text, i) => {
+      const row = make('li', '', 'quiz-choice')
+      const letter = make('span', 'АБВГ'[i], 'quiz-choice__letter mono')
+      row.append(letter, make('span', text))
+      return row
+    }))
+    choices.hidden = false
+  }
   $('answer-text').textContent = ''
   $('answer-source').removeAttribute('href')
   $('answer-source').textContent = ''
@@ -255,6 +267,11 @@ function reveal() {
   $('answer-text').hidden = $('answer-source').hidden = false
   if (!$('reveal').disabled) {
     media.reveal(current.id)
+    if (current.options) {
+      const correct = $('question-choices').children[current.options.correct]
+      correct.classList.add('quiz-choice--correct')
+      correct.append(make('span', 'Верно', 'quiz-choice__result'))
+    }
     const content = $('question-content')
     const answer = $('answer')
     const belowFold = answer.getBoundingClientRect().bottom - content.getBoundingClientRect().bottom

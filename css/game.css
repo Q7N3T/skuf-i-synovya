@@ -576,3 +576,59 @@ html { scrollbar-gutter: stable; }
 @keyframes quiz-arrive { from { opacity: 0; transform: translateY(9px) scale(.99); } to { opacity: 1; transform: none; } }
 @keyframes quiz-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes quiz-content-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+.quiz-question-content:has(.quiz-choices:not([hidden])) .quiz-question-stage {
+  padding: clamp(14px, 2.4vw, 36px);
+}
+.quiz-question-content:has(.quiz-choices:not([hidden])) #question-text {
+  font-size: clamp(1.3rem, 2.7vw, 2.75rem);
+}
+.quiz-choices {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.quiz-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 12px;
+  min-height: 54px;
+  padding: 8px 12px;
+  color: #fff3df;
+  border: 1px solid #ad987255;
+  border-radius: 12px;
+  background: #232e23;
+  font-size: clamp(.91rem, 1.6vw, 1.38rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.quiz-choice__letter {
+  display: grid;
+  place-items: center;
+  color: #fee0a5;
+  background: #503c2b;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  font-size: .86rem;
+  font-weight: 700;
+}
+.quiz-choice--correct { background: #314a34; border-color: #b4d2a7; }
+.quiz-choice--correct .quiz-choice__letter { color: #192717; background: #b4d2a7; }
+.quiz-choice__result { grid-column: 2; color: #d3efc8; font-size: .76em; font-weight: 800; }
+@media (max-width: 600px) {
+  .quiz-choices { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .quiz-choice { min-height: 40px; padding: 5px 8px; border-radius: 8px; gap: 4px 8px; }
+  .quiz-choice__letter { width: 24px; height: 24px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quiz-choice { animation: quiz-content-in 220ms ease-out both; transition: background-color 200ms ease, border-color 200ms ease; }
+  .quiz-choice:nth-child(2) { animation-delay: 22ms; }
+  .quiz-choice:nth-child(3) { animation-delay: 44ms; }
+  .quiz-choice:nth-child(4) { animation-delay: 66ms; }
+}

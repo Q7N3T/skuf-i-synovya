@@ -1,4 +1,5 @@
-import { bank } from './game-questions.js?v=7'
+import { bank } from './game-questions.js?v=8'
+import { setupQuizMedia } from './quiz-media.js?v=1'
 
 const form = document.getElementById('unlock')
 const input = document.getElementById('key')
@@ -57,6 +58,7 @@ function start(rounds) {
 const $ = id => document.getElementById(id)
 const storageKey = 'skuf-bar-law-v3'
 const dialog = $('question-dialog')
+const media = setupQuizMedia()
 const count = $('team-count')
 const format = new Intl.NumberFormat('ru-RU')
 let state = null
@@ -178,6 +180,7 @@ function openQuestion(question) {
   $('answer-text').textContent = ''
   $('answer-source').removeAttribute('href')
   $('answer-source').textContent = ''
+  media.open(question.id)
   $('answer-label').textContent = 'Ответ скрыт'
   $('answer-text').hidden = $('answer-source').hidden = true
   $('wrong').textContent = 'Неверно · −' + format.format(question.value)
@@ -216,6 +219,7 @@ function reveal() {
   $('timer-start').disabled = true
   $('answer-label').textContent = 'Разбор'
   $('answer-text').hidden = $('answer-source').hidden = false
+  if (!$('reveal').disabled) media.reveal(current.id)
   $('reveal').disabled = true
 }
 
@@ -275,6 +279,7 @@ $('skip').addEventListener('click', () => {
 })
 $('close-question').addEventListener('click', () => dialog.close())
 dialog.addEventListener('close', () => {
+  media.stop()
   stopTimer()
   const button = $('board').querySelector(`[data-question="${current.id}"]`)
   const target = button && !button.disabled ? button : $('board').querySelector('button:not(:disabled)') ?? $('advance')
@@ -289,6 +294,7 @@ $('undo').addEventListener('click', () => {
   render()
 })
 $('advance').addEventListener('click', () => {
+  const firstRound = state.round === 0
   const round = rounds[state.round]
   const allPlayed = state.used.filter(id => id.startsWith(`${state.round}:`)).length === round.topics.length * round.values.length
   if (!allPlayed && !confirm('В этом туре есть несыгранные вопросы. Продолжить?')) return
@@ -297,6 +303,7 @@ $('advance').addEventListener('click', () => {
     else state.round++
   })
   $(state.finished ? 'result' : 'round-name').focus()
+  if (firstRound && !state.finished) media.notice()
 })
 $('reset').addEventListener('click', () => {
   if (!confirm('Начать заново и обнулить счёт?')) return
@@ -313,3 +320,4 @@ $('reset').addEventListener('click', () => {
 renderInputs()
 render()
 }
+

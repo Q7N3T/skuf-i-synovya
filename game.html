@@ -7,8 +7,8 @@
   <title>Игра · Скуф и сыновья</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/main.css?v=202611241505">
-  <link rel="stylesheet" href="css/game.css?v=6">
-  <script type="module" src="js/game.js?v=7"></script>
+  <link rel="stylesheet" href="css/game.css?v=8">
+  <script type="module" src="js/game.js?v=8"></script>
 </head>
 <body class="quiz">
   <header class="quiz-header"><div class="quiz-wrap quiz-header__inner">
@@ -47,18 +47,27 @@
       <div class="quiz-board" id="board"></div>
       <div id="result" class="quiz-result" hidden tabindex="-1"></div>
       <section class="quiz-score" aria-label="Счёт команд"><div class="quiz-score__header"><h3>Счёт</h3><span id="turn" aria-live="polite"></span></div><ul id="scores"></ul></section>
-      <div class="quiz-actions"><button id="undo" type="button" class="quiz-secondary">Отменить последнее действие</button><button id="advance" type="button" class="quiz-primary"></button><button id="reset" type="button" class="quiz-secondary">Новая игра</button></div>
+      <div class="quiz-actions"><button id="dad-message" type="button" class="quiz-secondary">Сообщение от Бати</button><button id="undo" type="button" class="quiz-secondary">Отменить последнее действие</button><button id="advance" type="button" class="quiz-primary"></button><button id="reset" type="button" class="quiz-secondary">Новая игра</button></div>
     </section>
     <noscript>Включи JavaScript, чтобы открыть игровое табло.</noscript>
+    <aside class="quiz-notice" id="quiz-notice" hidden>
+      <p class="mono">Батя (20:07)</p>
+      <p role="status" id="dad-line"></p>
+      <button class="quiz-secondary" type="button" id="dismiss-notice" aria-label="Закрыть сообщение">×</button>
+    </aside>
   </main>
   <dialog class="quiz-dialog" id="question-dialog" aria-labelledby="question-text">
     <div class="quiz-question-top"><p class="quiz-kicker mono" id="question-meta"></p><button class="quiz-secondary" id="close-question" type="button" aria-label="Закрыть вопрос">×</button></div>
     <div class="quiz-question-content" id="question-content"><h2 id="question-text" tabindex="-1"></h2>
     
-    <div class="quiz-answer" id="answer"><p class="quiz-kicker mono" id="answer-label">Ответ скрыт</p><p id="answer-text" hidden></p><a id="answer-source" target="_blank" rel="noopener" hidden></a></div></div>
+    <div id="quiz-media" hidden></div>
+    <div class="quiz-answer" id="answer"><p class="quiz-kicker mono" id="answer-label">Ответ скрыт</p><p id="answer-text" hidden></p><a id="answer-source" target="_blank" rel="noopener" hidden></a><strong id="quiz-stamp" hidden></strong></div></div>
     <div class="quiz-judge"><div class="quiz-judge__row"><div class="quiz-team-select"><label for="answer-team">Отвечает</label><select id="answer-team"></select></div><div class="quiz-time"><output class="mono" id="timer"></output><button type="button" class="quiz-secondary" id="timer-start">Запустить таймер</button></div></div><div class="quiz-actions quiz-actions--judge">
       <button type="button" class="quiz-secondary" id="wrong">− Баллы</button><button type="button" class="quiz-primary" id="correct">+ Баллы</button>
       <button type="button" class="quiz-secondary" id="reveal">Показать ответ</button><button type="button" class="quiz-secondary" id="skip">Пропустить</button>
+    </div><div class="quiz-actions quiz-effects" id="quiz-effects" hidden>
+      <button type="button" class="quiz-secondary" id="quiz-celebrate">♫ ДИНАСТИЯ</button>
+      <button type="button" class="quiz-secondary" id="quiz-reask">Батя переспросит</button>
     </div></div>
   </dialog>
 </body>

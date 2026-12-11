@@ -927,3 +927,47 @@ html { scrollbar-gutter: stable; }
 @media (prefers-reduced-motion:no-preference) {
   .quiz-board .quiz-cell { transition:background-color .2s,color .2s,box-shadow .2s,transform .15s; }
 }
+/* Six independent glass ornaments, cut from one transparent atlas.
+   The branch stays clipped while the ornaments can swing from the loops. */
+.festoon { container-type:inline-size; pointer-events:none; position:relative; }
+.festoon .garland { height:max(59px,5.75cqw); }
+.festoon .fir { background-image:var(--fir-art); }
+.festoon { --fir-art:url("../assets/images/quiz-fir-cookies.png"); --glass-art:url("../assets/images/quiz-six-glass.png"); }
+.glass-row {
+  --size:clamp(50px,4.6cqw,168px);
+  position:relative; height:calc(var(--size)*.72);
+  margin:0; pointer-events:none; z-index:1;
+}
+.charm {
+  position:absolute; left:var(--place); bottom:var(--drop,7%);
+  height:var(--size); aspect-ratio:var(--ratio);
+  translate:-50% 0; transform-origin:50% -38%;
+  transform:rotate(var(--tilt)); filter:drop-shadow(0 3px 3px #09070380);
+}
+.charm::before {
+  content:""; position:absolute; left:50%; bottom:96%; height:43%; width:clamp(1px,.09cqw,3px);
+  background:linear-gradient(90deg,#9a5c1e,#ffe3a3,#cf9346);
+}
+.charm i {
+  display:block; width:100%; height:100%;
+  background:var(--glass-art) var(--pos) / var(--scale) auto no-repeat;
+}
+.charm:nth-child(1) { --ratio:350/547; --scale:620.5714%; --pos:1.4819% 48.0226%; --place:10%; --tilt:-5deg; --drop:20%; --delay:-1s; }
+.charm:nth-child(2) { --ratio:350/470; --scale:620.5714%; --pos:21.0209% 51.1811%; --place:30%; --tilt:4deg; --drop:6%; --delay:-3s; }
+.charm:nth-child(3) { --ratio:362/543; --scale:600.0000%; --pos:40.7182% 49.1713%; --place:70%; --tilt:-3deg; --drop:6%; --delay:-2s; }
+.charm:nth-child(4) { --ratio:300/585; --scale:724.0000%; --pos:59.6154% 36.6906%; --place:43%; --tilt:5deg; --drop:16%; --delay:-4s; }
+.charm:nth-child(5) { --ratio:350/526; --scale:620.5714%; --pos:78.5401% 50.0000%; --place:57%; --tilt:-4deg; --drop:16%; --delay:-0s; }
+.charm:nth-child(6) { --ratio:380/509; --scale:571.5789%; --pos:99.6652% 44.1860%; --place:90%; --tilt:4deg; --drop:20%; --delay:-2.7s; }
+@container (max-width:979px) {
+  .festoon .garland { height:clamp(59px,11.05cqw,108px); }
+  .glass-row { --size:clamp(42px,8cqw,68px); display:flex; justify-content:space-around; }
+  .charm { position:relative; left:auto; translate:none; align-self:flex-end; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .charm { animation:glass-sway 4.5s ease-in-out var(--delay) infinite alternate; }
+  .charm:nth-child(even) { animation-duration:5.7s; }
+  @keyframes glass-sway {
+    from { transform:rotate(calc(var(--tilt) - 2deg)); }
+    to { transform:rotate(calc(var(--tilt) + 2deg)); }
+  }
+}

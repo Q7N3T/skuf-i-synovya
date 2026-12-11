@@ -118,7 +118,7 @@ function stopTimer() {
 }
 
 function openQuestion(question) {
-  current = question
+  current = { ...question, scrollTop: window.scrollY }
   const [prompt, explanation, url, source] = question.question
   $('question-meta').textContent = `${question.topic} · ${format.format(question.value)} баллов`
   $('question-text').textContent = prompt
@@ -138,7 +138,7 @@ function openQuestion(question) {
   renderOptions()
   dialog.showModal()
   $('question-content').scrollTop = 0
-  $('question-text').focus()
+  $('question-text').focus({ preventScroll: true })
 }
 
 function renderOptions() {
@@ -173,7 +173,7 @@ function finish(team = null) {
   $('wrong').disabled = $('correct').disabled = true
   $('question-dialog').classList.add('quiz-dialog--resolved')
   $('skip').textContent = 'К табло'
-  $('skip').focus()
+  $('skip').focus({ preventScroll: true })
 }
 
 count.addEventListener('change', () => renderInputs(new FormData($('setup-form')).getAll('team')))
@@ -220,8 +220,9 @@ $('close-question').addEventListener('click', () => dialog.close())
 dialog.addEventListener('close', () => {
   stopTimer()
   const button = $('board').querySelector(`[data-question="${current.id}"]`)
-  if (button && !button.disabled) button.focus()
-  else ($('board').querySelector('button:not(:disabled)') ?? $('advance')).focus()
+  const target = button && !button.disabled ? button : $('board').querySelector('button:not(:disabled)') ?? $('advance')
+  target.focus({ preventScroll: true })
+  if (window.scrollY !== current.scrollTop) window.scrollTo({ top: current.scrollTop, behavior: 'instant' })
   current = null
 })
 $('undo').addEventListener('click', () => {

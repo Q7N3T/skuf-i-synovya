@@ -3,6 +3,15 @@ import { bank } from './game-questions.js?v=4'
 const form = document.getElementById('unlock')
 const input = document.getElementById('key')
 const error = document.getElementById('error')
+// Some secure input fields force a Latin keyboard. Map physical keys locally.
+function russianKeys(value) {
+  const en = 'QWERTYUIOPASDFGHJKLZXCVBNM'
+  const ru = 'ЙЦУКЕНГШЩЗФЫВАПРОЛДЯЧСМИТЬ'
+  return value.normalize().replace(/[A-Za-z]/g, c => {
+    const letter = ru[en.indexOf(c.toUpperCase())]
+    return c === c.toUpperCase() ? letter : letter.toLowerCase()
+  })
+}
 form.addEventListener('submit', async event => {
   event.preventDefault()
   if (input.disabled) return
@@ -11,7 +20,7 @@ form.addEventListener('submit', async event => {
   let rounds
   try {
     const data = Uint8Array.from(atob(bank), c => c.charCodeAt(0))
-    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(input.value.normalize()), 'PBKDF2', false, ['deriveKey'])
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(russianKeys(input.value)), 'PBKDF2', false, ['deriveKey'])
     const key = await crypto.subtle.deriveKey({ name:'PBKDF2', salt:data.slice(0,16), iterations:600000, hash:'SHA-256' }, base, { name:'AES-GCM', length:256 }, false, ['decrypt'])
     const clear = await crypto.subtle.decrypt({ name:'AES-GCM', iv:data.slice(16,28) }, key, data.slice(28))
     rounds = JSON.parse(new TextDecoder().decode(clear))

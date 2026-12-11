@@ -1,8 +1,8 @@
 import { bank } from './game-questions.js?v=10'
 import { setupQuizMedia } from './quiz-media.js?v=2'
 
-import { setupHolidayMusic } from './holiday-music.js'
-const setBackgroundQuiet = setupHolidayMusic(document.getElementById('holiday-music'))
+import { setupHolidayMusic } from './holiday-music.js?v=2'
+const setBackgroundQuiet = setupHolidayMusic()
 
 const form = document.getElementById('unlock')
 const input = document.getElementById('key')

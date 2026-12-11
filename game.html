@@ -7,13 +7,31 @@
   <title>Игра · Скуф и сыновья</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/main.css?v=202611241505">
-  <link rel="stylesheet" href="css/game.css?v=12">
-  <script type="module" src="js/game.js?v=10"></script>
+  <link rel="stylesheet" href="css/game.css?v=13">
+  <script type="module" src="js/game.js?v=13"></script>
 </head>
 <body class="quiz quiz--holiday">
   <header class="quiz-header"><div class="quiz-wrap quiz-header__inner">
     <a class="quiz-brand" href="./">Скуф <span>и сыновья</span></a>
-      <button type="button" class="quiz-secondary quiz-holiday-toggle" id="holiday-music" aria-pressed="false">♫ Новогодний фон</button>
+      <section class="holiday-player" aria-label="Новогодний плеер">
+        <div class="holiday-player__top">
+          <div class="holiday-player__track">
+            <span class="holiday-player__label mono">НОВОГОДНИЙ ФОН</span>
+            <strong id="holiday-title">Jingle Bells</strong>
+          </div>
+          <div class="holiday-player__controls">
+            <button type="button" class="holiday-step" id="holiday-prev" aria-label="Предыдущий трек" disabled><span aria-hidden="true">⏮</span></button>
+            <button type="button" class="holiday-play" id="holiday-music" aria-label="Воспроизвести"><span aria-hidden="true">▶</span></button>
+            <button type="button" class="holiday-step" id="holiday-next" aria-label="Следующий трек" disabled><span aria-hidden="true">⏭</span></button>
+          </div>
+        </div>
+        <div class="holiday-player__timeline">
+          <span id="holiday-elapsed" class="mono">0:00</span>
+          <input type="range" id="holiday-seek" min="0" max="0" step="0.1" value="0" disabled aria-label="Позиция в треке">
+          <span id="holiday-duration" class="mono">–:––</span>
+        </div>
+        <p id="holiday-status" role="status" hidden></p>
+      </section>
     <button class="quiz-secondary" id="lock" hidden>Заблокировать</button><a href="deck.html">К презентации ↗</a>
   </div></header>
   <div class="garland" aria-hidden="true">

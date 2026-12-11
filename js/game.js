@@ -1,4 +1,4 @@
-import { bank } from './game-questions.js?v=17'
+import { bank } from './game-questions.js?v=20'
 import { setupQuizMedia } from './quiz-media.js?v=2'
 
 import { setupHolidayMusic } from './holiday-music.js?v=3'
@@ -132,12 +132,13 @@ function render() {
   const roundComplete = allQuestionsPlayed()
   $('play').classList.toggle('quiz-finished', state.finished)
   $('progress').textContent = `${used} из ${round.topics.length * round.values.length} сыграно`
+  $('progress').style.setProperty('--played', (100 * used / (round.topics.length * round.values.length)) + '%')
   $('board').style.setProperty('--quiz-columns', round.topics.length)
   $('board').hidden = state.finished
   $('result').hidden = !state.finished
   $('turn').textContent = state.finished ? 'Игра завершена' : `Выбирает: ${state.teams[state.turn].name}`
   $('advance').hidden = state.finished || (lastRound && !roundComplete)
-  $('advance').textContent = lastRound ? 'Подвести итоги' : 'Перейти ко второму туру'
+  $('advance').textContent = lastRound ? 'Подвести итоги' : 'Второй тур'
   $('finish-early').hidden = state.finished || (lastRound && roundComplete)
   $('undo').disabled = history.length === 0
 

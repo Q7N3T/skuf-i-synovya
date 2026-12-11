@@ -336,3 +336,27 @@ html { scrollbar-gutter: stable; }
 @media (max-width: 390px) {
   .quiz-header__inner > a { font-size: .83rem; }
 }
+
+.holiday-player__top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 9px;
+}
+.holiday-player__art {
+  width: 52px; aspect-ratio: 1;
+  border: 1px solid #d5b0787a;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #24352d;
+  box-shadow: 0 2px 6px #0005;
+}
+.holiday-player__art img {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+}
+@media (max-width: 390px) {
+  .holiday-player__art { width: 44px; border-radius: 9px; }
+  .holiday-player__controls { gap: 3px; }
+  .holiday-player__top { gap: 7px; }
+}

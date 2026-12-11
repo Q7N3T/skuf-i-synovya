@@ -5,7 +5,7 @@ let taps = 0, last = 0, origin, found = false
 deck.addEventListener('pointerdown', event => {
   origin = event.target.closest('.pl-disc') && event.isPrimary && event.button === 0
     ? [event.clientX, event.clientY] : null
-})
+}, true)
 deck.addEventListener('pointercancel', () => { origin = null })
 deck.addEventListener('pointerup', event => {
   if (!origin || found) return

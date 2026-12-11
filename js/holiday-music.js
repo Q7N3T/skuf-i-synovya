@@ -1,5 +1,80 @@
 const playlist = [
-  { title: 'Jingle Bells', src: 'assets/audio/quiz-jingle-bells.mp3' },
+  {
+    "title": "Bobby Helms – Jingle Bell Rock",
+    "src": "assets/audio/holiday/jingle-bell-rock.m4a"
+  },
+  {
+    "title": "Wham! – Last Christmas",
+    "src": "assets/audio/holiday/last-christmas.m4a"
+  },
+  {
+    "title": "Дискотека Авария – Новогодняя",
+    "src": "assets/audio/holiday/novogodnyaya.m4a"
+  },
+  {
+    "title": "Mariah Carey – All I Want for Christmas Is You",
+    "src": "assets/audio/holiday/all-i-want-for-christmas.m4a"
+  },
+  {
+    "title": "Глюк’oZa – Снег идёт",
+    "src": "assets/audio/holiday/sneg-idet.m4a"
+  },
+  {
+    "title": "FEDUK – Хлопья летят наверх",
+    "src": "assets/audio/holiday/hlopya-letyat.m4a"
+  },
+  {
+    "title": "Ваня Дмитриенко, Yanix – Иней",
+    "src": "assets/audio/holiday/iney.m4a"
+  },
+  {
+    "title": "The Neighbourhood – Sweater Weather",
+    "src": "assets/audio/holiday/sweater-weather.m4a"
+  },
+  {
+    "title": "Uma2rman – Кажется",
+    "src": "assets/audio/holiday/kazhetsya.m4a"
+  },
+  {
+    "title": "Дима Билан – Я твой номер один",
+    "src": "assets/audio/holiday/nomer-odin.m4a"
+  },
+  {
+    "title": "Монеточка – Последняя дискотека",
+    "src": "assets/audio/holiday/poslednyaya-diskoteka.m4a"
+  },
+  {
+    "title": "Баста, Гуф – Моя игра",
+    "src": "assets/audio/holiday/moya-igra.m4a"
+  },
+  {
+    "title": "Steve Lacy – Oh Yeah?",
+    "src": "assets/audio/holiday/oh-yeah.m4a"
+  },
+  {
+    "title": "girl in red – bad idea!",
+    "src": "assets/audio/holiday/bad-idea.m4a"
+  },
+  {
+    "title": "The Weeknd – The Hills",
+    "src": "assets/audio/holiday/the-hills.m4a"
+  },
+  {
+    "title": "Yanix, Thomas Mraz – Хочу к тебе",
+    "src": "assets/audio/holiday/hochu-k-tebe.m4a"
+  },
+  {
+    "title": "GENER8ION, Yung Lean – STORM II",
+    "src": "assets/audio/holiday/storm-ii.m4a"
+  },
+  {
+    "title": "Lil Peep, XXXTENTACION – Falling Down",
+    "src": "assets/audio/holiday/falling-down.m4a"
+  },
+  {
+    "title": "Хаски – Ветром Снегом Зноем",
+    "src": "assets/audio/holiday/vetrom-snegom-znoem.m4a"
+  }
 ]
 
 function clock(seconds) {

@@ -260,11 +260,23 @@ html { scrollbar-gutter: stable; }
 
 .quiz--holiday .quiz-header__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 400px) minmax(0, 1fr);
-  gap: 12px 24px;
-  padding-block: 9px;
+  grid-template-columns: max-content minmax(0, 420px) max-content;
+  justify-content: center;
+  align-items: center;
+  gap: 10px clamp(14px, 2.2vw, 29px);
+  padding-block: 10px;
 }
-.quiz-header__inner > a:last-child { justify-self: end; }
+.quiz-header__actions { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.quiz-header__actions a { white-space: nowrap; font-size: .83rem; }
+.quiz .quiz-header__actions #lock {
+  min-height: 34px;
+  padding: 5px 10px;
+  line-height: 1.25;
+  white-space: nowrap;
+  font-size: .78rem;
+  background: #2d261d;
+  border-color: #785d41;
+}
 .holiday-player {
   min-width: 0;
   padding: 8px 12px;
@@ -329,12 +341,20 @@ html { scrollbar-gutter: stable; }
 }
 .holiday-player input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #ffe3b1; }
 #holiday-status { color: #ffd3b8; font-size: .75rem; margin: 3px 0 0; }
-@media (max-width: 760px) {
-  .quiz--holiday .quiz-header__inner { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; }
-  .holiday-player { grid-row: 2; grid-column: 1 / -1; width: min(100%, 430px); justify-self: center; }
+@media (max-width: 820px) {
+  .quiz--holiday .quiz-header__inner {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    justify-content: stretch;
+    gap: 8px 12px;
+    max-width: 500px;
+  }
+  .holiday-player { grid-row: 2; grid-column: 1 / -1; width: 100%; }
+  .quiz-header__actions { justify-self: end; gap: 7px; }
 }
-@media (max-width: 390px) {
-  .quiz-header__inner > a { font-size: .83rem; }
+@media (max-width: 450px) {
+  .quiz-header__actions { flex-direction: column; align-items: end; gap: 3px; }
+  .quiz-header__actions a { font-size: .73rem; }
+  .quiz .quiz-header__actions #lock { min-height: 26px; padding: 3px 7px; font-size: .69rem; }
 }
 
 .holiday-player__top {

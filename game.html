@@ -7,24 +7,33 @@
   <title>Игра · Скуф и сыновья</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/main.css?v=202611241505">
-  <link rel="stylesheet" href="css/game.css?v=2">
-  <script type="module" src="js/game.js?v=3"></script>
+  <link rel="stylesheet" href="css/game.css?v=4">
+  <script type="module" src="js/game.js?v=4"></script>
 </head>
 <body class="quiz">
   <header class="quiz-header"><div class="quiz-wrap quiz-header__inner">
     <a class="quiz-brand" href="./">Скуф <span>и сыновья</span></a>
-    <a href="deck.html">К презентации ↗</a>
+    <button class="quiz-secondary" id="lock" hidden>Заблокировать</button><a href="deck.html">К презентации ↗</a>
   </div></header>
   <main class="quiz-wrap quiz-main">
     <div class="quiz-intro">
       <div><p class="quiz-path mono">C:\СКУФ\ИГРА.EXE</p><h1>Бар и <em>право</em></h1><p class="quiz-host">Ведущий – Греков Вадим</p></div>
       <details class="quiz-rules"><summary>Правила игры</summary><p>Команды отвечают вслух. Начинает команда 1. Ведущий открывает вопрос, запускает таймер и отмечает, кто ответил. Верно – плюс стоимость вопроса, неверно – минус полная стоимость, даже если счёт станет отрицательным. На тот же вопрос может ответить другая команда. Следующий вопрос выбирает ответившая верно команда, а если никто не ответил – выбор переходит по кругу. После двух туров побеждает команда с наибольшим счётом. При равном счёте делим место.</p></details>
     </div>
-    <section class="quiz-setup" id="setup" aria-labelledby="setup-title">
+    <section class="quiz-setup gate" id="gate">
+      <h2>Вход ведущего</h2>
+      <form id="unlock" autocomplete="off">
+        <label for="key">Пароль игры</label>
+        <input id="key" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="quiz-primary">Войти</button>
+        <p role="alert" id="error"></p>
+      </form>
+    </section>
+    <section class="quiz-setup" id="setup" hidden aria-labelledby="setup-title">
       <h2 id="setup-title">Команды</h2>
       <form id="setup-form">
-        <label for="team-count">Сколько команд?</label>
-        <select id="team-count"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+        <div class="team-count-row"><label for="team-count">Сколько команд?</label>
+        <select id="team-count"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
         <div class="quiz-inputs" id="team-inputs"></div>
         <button class="quiz-primary" type="submit">Начать игру</button>
       </form>

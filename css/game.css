@@ -115,3 +115,27 @@ html { scrollbar-gutter: stable; }
   .quiz-time { justify-content: end; }
   .quiz-actions--judge { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.quiz .gate { max-width: 440px; }
+.gate form { display: grid; gap: 12px; }
+.gate #error { color: #ffad95; min-height: 1.5em; margin: 0; }
+.team-count-row, .quiz-team-select { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 16px; }
+.team-count-row { margin-block: 20px; }
+.quiz select {
+  appearance: none; box-sizing: border-box; height: 44px; padding: 0 38px 0 14px;
+  background: #15120f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23efbb75' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;
+}
+.quiz select:focus { outline: 2px solid #efb359; outline-offset: 2px; }
+#team-count { width: 84px; text-align: center; }
+.quiz-judge__row { gap: 20px; }
+.quiz-time { gap: 14px; }
+.quiz-time output { inline-size: 5ch; color: #efbb75; }
+.quiz-time button { min-height: 44px; }
+@media (max-width: 680px) {
+  .quiz-judge__row { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .quiz-time { justify-content: space-between; }
+  .team-count-row, .quiz-team-select { gap: 12px; }
+}
+@media (max-height: 480px) {
+  .quiz-dialog[open] { display: block; overflow: auto; }
+}

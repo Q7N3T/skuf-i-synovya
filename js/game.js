@@ -1,4 +1,36 @@
-import { rounds } from './game-questions.js?v=2'
+import { bank } from './game-questions.js?v=4'
+
+const form = document.getElementById('unlock')
+const input = document.getElementById('key')
+const error = document.getElementById('error')
+form.addEventListener('submit', async event => {
+  event.preventDefault()
+  if (input.disabled) return
+  input.disabled = true
+  error.textContent = 'Проверяем пароль…'
+  let rounds
+  try {
+    const data = Uint8Array.from(atob(bank), c => c.charCodeAt(0))
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(input.value.normalize()), 'PBKDF2', false, ['deriveKey'])
+    const key = await crypto.subtle.deriveKey({ name:'PBKDF2', salt:data.slice(0,16), iterations:600000, hash:'SHA-256' }, base, { name:'AES-GCM', length:256 }, false, ['decrypt'])
+    const clear = await crypto.subtle.decrypt({ name:'AES-GCM', iv:data.slice(16,28) }, key, data.slice(28))
+    rounds = JSON.parse(new TextDecoder().decode(clear))
+  } catch (e) {
+    error.textContent = e.name === 'OperationError' ? 'Неверный пароль. Попробуй ещё раз.' : 'Не удалось открыть игру. Обнови страницу по HTTPS.'
+    input.disabled = false
+    input.focus()
+    return
+  } finally { input.value = '' }
+  document.getElementById('gate').hidden = true
+  const lock = document.getElementById('lock')
+  lock.hidden = false
+  lock.onclick = () => location.reload()
+  window.addEventListener('pagehide', () => { document.body.hidden = true })
+  window.addEventListener('pageshow', e => { if (e.persisted) location.reload() })
+  start(rounds)
+})
+
+function start(rounds) {
 
 const $ = id => document.getElementById(id)
 const storageKey = 'skuf-bar-law-v2'
@@ -119,12 +151,11 @@ function stopTimer() {
 
 function openQuestion(question) {
   current = { ...question, scrollTop: window.scrollY }
-  const [prompt, explanation, url, source] = question.question
-  $('question-meta').textContent = `${question.topic} · ${format.format(question.value)} баллов`
-  $('question-text').textContent = prompt
-  $('answer-text').textContent = explanation
-  $('answer-source').href = url
-  $('answer-source').textContent = source
+  $('question-meta').textContent = question.topic + ' · ' + format.format(question.value) + ' баллов'
+  $('question-text').textContent = question.question[0]
+  $('answer-text').textContent = ''
+  $('answer-source').removeAttribute('href')
+  $('answer-source').textContent = ''
   $('answer-label').textContent = 'Ответ скрыт'
   $('answer-text').hidden = $('answer-source').hidden = true
   $('wrong').textContent = 'Неверно · −' + format.format(question.value)
@@ -155,6 +186,10 @@ function renderOptions() {
 }
 
 function reveal() {
+  const [, explanation, url, source] = current.question
+  $('answer-text').textContent = explanation
+  $('answer-source').href = url
+  $('answer-source').textContent = source
   stopTimer()
   $('timer-start').disabled = true
   $('answer-label').textContent = 'Разбор'
@@ -255,3 +290,4 @@ $('reset').addEventListener('click', () => {
 
 renderInputs()
 render()
+}

@@ -1,4 +1,4 @@
-import { bank } from './game-questions.js?v=4'
+import { bank } from './game-questions.js?v=7'
 
 const form = document.getElementById('unlock')
 const input = document.getElementById('key')
@@ -55,7 +55,7 @@ form.addEventListener('submit', async event => {
 function start(rounds) {
 
 const $ = id => document.getElementById(id)
-const storageKey = 'skuf-bar-law-v2'
+const storageKey = 'skuf-bar-law-v3'
 const dialog = $('question-dialog')
 const count = $('team-count')
 const format = new Intl.NumberFormat('ru-RU')

@@ -7,8 +7,8 @@
   <title>Игра · Скуф и сыновья</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/main.css?v=202611241505">
-  <link rel="stylesheet" href="css/game.css?v=17">
-  <script type="module" src="js/game.js?v=17"></script>
+  <link rel="stylesheet" href="css/game.css?v=18">
+  <script type="module" src="js/game.js?v=18"></script>
 </head>
 <body class="quiz quiz--holiday">
   <header class="quiz-header"><div class="quiz-wrap quiz-header__inner">
@@ -80,7 +80,7 @@
       <div class="quiz-bar"><div><p class="quiz-kicker mono" id="round-number"></p><h2 id="round-name" tabindex="-1"></h2></div><p class="quiz-progress mono" id="progress"></p></div>
       <div class="quiz-board" id="board"></div>
       <div id="result" class="quiz-result" hidden tabindex="-1"></div>
-      <section class="quiz-score" aria-label="Счёт команд"><div class="quiz-score__header"><h3>Счёт</h3><span id="turn" aria-live="polite"></span></div><ul id="scores"></ul></section>
+      <section class="quiz-score" aria-label="Счёт команд"><div class="quiz-score__header"><h3>Счёт</h3><span id="turn" aria-live="polite"></span><button class="quiz-secondary" type="button" id="edit-scores">Править баллы</button></div><ul id="scores"></ul></section>
       <div class="quiz-actions"><button id="dad-message" type="button" class="quiz-secondary">Сообщение от Бати</button><button id="undo" type="button" class="quiz-secondary">Отменить последнее действие</button><button id="advance" type="button" class="quiz-primary"></button><button id="reset" type="button" class="quiz-secondary">Новая игра</button></div>
     </section>
     <noscript>Включи JavaScript, чтобы открыть игровое табло.</noscript>
@@ -90,6 +90,29 @@
       <button class="quiz-secondary" type="button" id="dismiss-notice" aria-label="Закрыть сообщение">×</button>
     </aside>
   </main>
+  <dialog class="score-editor" id="score-editor" aria-labelledby="score-editor-title">
+    <header class="score-editor__header">
+      <h2 id="score-editor-title">Править баллы</h2>
+      <button class="quiz-secondary" id="score-close" type="button" aria-label="Закрыть редактор баллов">×</button>
+    </header>
+    <div class="score-editor__body">
+      <form class="score-editor__form" id="score-form">
+        <label for="score-team">Команда</label>
+        <select id="score-team" required></select>
+        <label for="score-value">Итоговый счёт</label>
+        <input id="score-value" type="number" step="1" required>
+        <label for="score-note">Причина правки <small>(необязательно)</small></label>
+        <input id="score-note" type="text" maxlength="100" placeholder="Например, поправили ответ">
+        <button class="quiz-primary" type="submit">Сохранить</button>
+        <p id="score-feedback" role="status"></p>
+      </form>
+      <section class="score-editor__history" aria-labelledby="score-history-title">
+        <h3 id="score-history-title">История баллов</h3>
+        <p id="score-empty">Здесь появятся начисления, списания и ручные правки.</p>
+        <ol id="score-log"></ol>
+      </section>
+    </div>
+  </dialog>
   <dialog class="quiz-dialog" id="question-dialog" aria-labelledby="question-text">
     <div class="quiz-question-top">
       <div class="quiz-question-meta">

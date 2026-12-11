@@ -66,6 +66,7 @@ const count = $('team-count')
 const format = new Intl.NumberFormat('ru-RU')
 let state = null
 let history = []
+let scoreLog = []
 let current = null
 let timerId = 0
 
@@ -74,18 +75,26 @@ try {
   if (saved?.state?.teams?.length >= 2 && rounds[saved.state.round]) {
     state = saved.state
     history = saved.history ?? []
+    scoreLog = Array.isArray(saved.scoreLog) ? saved.scoreLog : []
   }
 } catch { /* Storage is optional. */ }
 
 function save() {
-  try { localStorage.setItem(storageKey, JSON.stringify({ state, history })) } catch { /* Continue in memory. */ }
+  try { localStorage.setItem(storageKey, JSON.stringify({ state, history, scoreLog })) } catch { /* Continue in memory. */ }
 }
 
 function update(change) {
-  history.push(structuredClone(state))
+  history.push({ ...structuredClone(state), scoreLogLength: scoreLog.length })
   change()
   save()
   render()
+}
+
+function changeScore(teamIndex, score, summary) {
+  const team = state.teams[teamIndex]
+  const before = team.score
+  team.score = score
+  scoreLog.push({ team: team.name, before, after: score, summary })
 }
 
 function renderInputs(names = []) {
@@ -282,7 +291,7 @@ function reveal() {
 
 function finish(team = null) {
   update(() => {
-    if (team !== null) state.teams[team].score += current.value
+    if (team !== null) changeScore(team, state.teams[team].score + current.value, `Верно · ${current.topic}`)
     state.used.push(current.id)
     state.turn = team ?? (state.turn + 1) % state.teams.length
     delete state.attempts[current.id]
@@ -312,6 +321,7 @@ $('setup-form').addEventListener('submit', event => {
   state = { round: 0, turn: 0, used: [], attempts: {}, finished: false,
     teams: names.map((name, i) => ({ name: name.trim() || `Команда ${i + 1}`, score: 0 })) }
   history = []
+  scoreLog = []
   save()
   render()
   $('round-name').focus()
@@ -333,7 +343,7 @@ $('timer-start').addEventListener('click', () => {
 $('wrong').addEventListener('click', () => {
   const team = Number($('answer-team').value)
   update(() => {
-    state.teams[team].score -= current.value
+    changeScore(team, state.teams[team].score - current.value, `Неверно · ${current.topic}`)
     state.attempts[current.id] ??= []
     state.attempts[current.id].push(team)
   })
@@ -357,7 +367,9 @@ dialog.addEventListener('close', () => {
 })
 $('undo').addEventListener('click', () => {
   if (!history.length) return
-  state = history.pop()
+  const { scoreLogLength = 0, ...previous } = history.pop()
+  state = previous
+  scoreLog = scoreLog.slice(0, scoreLogLength)
   save()
   render()
 })
@@ -379,10 +391,70 @@ $('reset').addEventListener('click', () => {
   count.value = String(names.length)
   state = null
   history = []
+  scoreLog = []
   save()
   renderInputs(names)
   render()
   count.focus()
+})
+
+const scoreEditor = $('score-editor')
+const scoreTeam = $('score-team')
+const scoreValue = $('score-value')
+const scoreFeedback = $('score-feedback')
+
+function renderScoreLog() {
+  $('score-empty').hidden = scoreLog.length > 0
+  $('score-log').replaceChildren(...scoreLog.slice().reverse().map(entry => {
+    const row = make('li', '', 'score-entry')
+    const delta = entry.after - entry.before
+    const signedDelta = delta > 0 ? '+' + format.format(delta) : '−' + format.format(Math.abs(delta))
+    row.append(make('strong', entry.team, 'score-entry__team'))
+    row.append(make('span', signedDelta, delta > 0 ? 'score-entry__gain mono' : 'score-entry__loss mono'))
+    row.append(make('span', entry.summary, 'score-entry__summary'))
+    row.append(make('span', `${format.format(entry.before)} → ${format.format(entry.after)}`, 'score-entry__balance mono'))
+    return row
+  }))
+}
+
+function refreshScoreInput() {
+  scoreValue.value = String(state.teams[Number(scoreTeam.value)].score)
+  scoreValue.setCustomValidity('')
+  scoreFeedback.textContent = ''
+}
+
+$('edit-scores').addEventListener('click', () => {
+  scoreTeam.replaceChildren(...state.teams.map((team, i) => new Option(team.name, String(i))))
+  scoreTeam.value = String(state.turn)
+  $('score-note').value = ''
+  refreshScoreInput()
+  renderScoreLog()
+  scoreEditor.showModal()
+  scoreTeam.focus()
+})
+$('score-close').addEventListener('click', () => scoreEditor.close())
+scoreEditor.addEventListener('close', () => $('edit-scores').focus({ preventScroll: true }))
+scoreTeam.addEventListener('change', refreshScoreInput)
+scoreValue.addEventListener('input', () => scoreValue.setCustomValidity(''))
+$('score-form').addEventListener('submit', event => {
+  event.preventDefault()
+  const index = Number(scoreTeam.value)
+  const team = state.teams[index]
+  const next = scoreValue.valueAsNumber
+  if (!Number.isSafeInteger(next) || !Number.isSafeInteger(next - team.score)) {
+    scoreValue.setCustomValidity('Введи целое число баллов в допустимом диапазоне.')
+    scoreValue.reportValidity()
+    return
+  }
+  if (next === team.score) {
+    scoreFeedback.textContent = 'Счёт остался прежним.'
+    return
+  }
+  const note = $('score-note').value.trim()
+  update(() => changeScore(index, next, note ? 'Ручная правка · ' + note : 'Ручная правка'))
+  $('score-note').value = ''
+  scoreFeedback.textContent = `${team.name}: ${format.format(next)}. Сохранено.`
+  renderScoreLog()
 })
 
 renderInputs()

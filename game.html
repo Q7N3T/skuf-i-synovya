@@ -7,8 +7,8 @@
   <title>Игра · Скуф и сыновья</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/main.css?v=202611241505">
-  <link rel="stylesheet" href="css/game.css?v=4">
-  <script type="module" src="js/game.js?v=5"></script>
+  <link rel="stylesheet" href="css/game.css?v=6">
+  <script type="module" src="js/game.js?v=6"></script>
 </head>
 <body class="quiz">
   <header class="quiz-header"><div class="quiz-wrap quiz-header__inner">
@@ -24,8 +24,11 @@
       <h2>Вход ведущего</h2>
       <form id="unlock" autocomplete="off">
         <label for="key">Пароль игры</label>
-        <input id="key" aria-describedby="layout-tip" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false">
-        <small id="layout-tip">Только английская раскладка? Нажимай те же клавиши, что и на русской. Сохраняй регистр.</small>
+        <div class="password-row">
+          <input id="key" aria-describedby="layout-tip" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button type="button" class="quiz-secondary" id="show-key" aria-controls="key">Показать</button>
+        </div>
+        <small id="layout-tip">Для ввода на русском нажми «Показать» и смени раскладку. При показе экрана оставь пароль скрытым и набери его по тем же клавишам на английской.</small>
         <button class="quiz-primary">Войти</button>
         <p role="alert" id="error"></p>
       </form>

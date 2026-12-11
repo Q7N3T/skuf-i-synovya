@@ -3,6 +3,18 @@ import { bank } from './game-questions.js?v=4'
 const form = document.getElementById('unlock')
 const input = document.getElementById('key')
 const error = document.getElementById('error')
+const toggle = document.getElementById('show-key')
+function setVisible(visible) {
+  input.type = visible ? 'text' : 'password'
+  toggle.textContent = visible ? 'Скрыть' : 'Показать'
+}
+toggle.addEventListener('click', () => {
+  if (input.disabled) return
+  const { selectionStart, selectionEnd } = input
+  setVisible(input.type === 'password')
+  input.focus()
+  input.setSelectionRange(selectionStart, selectionEnd)
+})
 // Some secure input fields force a Latin keyboard. Map physical keys locally.
 function russianKeys(value) {
   const en = 'QWERTYUIOPASDFGHJKLZXCVBNM'
@@ -15,6 +27,7 @@ function russianKeys(value) {
 form.addEventListener('submit', async event => {
   event.preventDefault()
   if (input.disabled) return
+  setVisible(false)
   input.disabled = true
   error.textContent = 'Проверяем пароль…'
   let rounds

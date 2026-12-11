@@ -139,3 +139,6 @@ html { scrollbar-gutter: stable; }
 @media (max-height: 480px) {
   .quiz-dialog[open] { display: block; overflow: auto; }
 }
+
+.password-row { display: grid; grid-template-columns: minmax(0,1fr) 6.5rem; gap: 8px; }
+.password-row button { padding-inline: 4px; }

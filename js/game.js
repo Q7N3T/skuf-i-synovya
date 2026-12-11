@@ -128,13 +128,17 @@ function render() {
   $('round-number').textContent = `Тур ${state.round + 1} из ${rounds.length}`
   $('round-name').textContent = round.title
   const used = state.used.filter(id => id.startsWith(`${state.round}:`)).length
+  const lastRound = state.round === rounds.length - 1
+  const roundComplete = allQuestionsPlayed()
+  $('play').classList.toggle('quiz-finished', state.finished)
   $('progress').textContent = `${used} из ${round.topics.length * round.values.length} сыграно`
   $('board').style.setProperty('--quiz-columns', round.topics.length)
   $('board').hidden = state.finished
   $('result').hidden = !state.finished
   $('turn').textContent = state.finished ? 'Игра завершена' : `Выбирает: ${state.teams[state.turn].name}`
-  $('advance').hidden = state.finished
-  $('advance').textContent = state.round === rounds.length - 1 ? 'Подвести итоги' : 'Перейти ко второму туру'
+  $('advance').hidden = state.finished || (lastRound && !roundComplete)
+  $('advance').textContent = lastRound ? 'Подвести итоги' : 'Перейти ко второму туру'
+  $('finish-early').hidden = state.finished || (lastRound && roundComplete)
   $('undo').disabled = history.length === 0
 
   $('board').replaceChildren(...round.topics.map((topic, category) => {
@@ -166,14 +170,65 @@ function render() {
     return li
   }))
 
-  if (state.finished) {
-    const ranking = [...state.teams].sort((a, b) => b.score - a.score)
-    const winners = ranking.filter(team => team.score === ranking[0].score)
-    const title = winners.length === 1 ? `Победитель – ${winners[0].name}` : `Первое место делят: ${winners.map(team => team.name).join(', ')}`
-    const list = make('ol', '')
-    for (const team of ranking) list.append(make('li', `${team.name} · ${format.format(team.score)}`))
-    $('result').replaceChildren(make('h2', title), list)
+  if (state.finished) renderFinale()
+}
+
+function allQuestionsPlayed() {
+  const round = rounds[state.round]
+  return round.topics.every((topic, category) =>
+    topic.questions.every((_, row) => state.used.includes(`${state.round}:${category}:${row}`)))
+}
+
+function renderFinale() {
+  const ranking = [...state.teams].sort((a, b) => b.score - a.score)
+  const winners = ranking.filter(team => team.score === ranking[0].score)
+  const title = winners.length === 1 ? `Победитель – ${winners[0].name}` : `Первое место делят: ${winners.map(team => team.name).join(', ')}`
+  const result = $('result')
+  // Animate arrival once. Score corrections update the places without replaying the finale.
+  if (!result.querySelector('.quiz-finale__title')) {
+    const decor = make('div', '', 'quiz-confetti')
+    decor.setAttribute('aria-hidden', 'true')
+    for (let i = 0; i < 24; i++) {
+      const spark = make('i', '')
+      spark.style.setProperty('--x', `${(i * 13 + 4) % 100}%`)
+      spark.style.setProperty('--delay', `${i % 7 * 75}ms`)
+      spark.style.setProperty('--travel', `${(i % 5 - 2) * 28}px`)
+      decor.append(spark)
+    }
+    const note = make('section', '', 'quiz-finale__note')
+    const picture = make('img', '', 'quiz-finale__image')
+    picture.src = 'assets/images/quiz-friendship.webp'
+    picture.alt = 'Такса с красным сердцем'
+    picture.width = picture.height = 144
+    picture.decoding = 'async'
+    const message = make('div', '')
+    message.append(make('h3', 'Но всё же победила дружба!'))
+    message.append(make('p', 'Поэтому просим сделать подарок всем присутствующим и поставить 5 в журнал.'))
+    note.append(picture, message)
+    result.replaceChildren(decor, make('p', 'Итоги игры', 'quiz-kicker mono'),
+      make('h2', '', 'quiz-finale__title'), make('ol', '', 'quiz-finale__ranking'), note)
   }
+  result.querySelector('.quiz-finale__title').textContent = title
+  let place = 1
+  const rows = ranking.map((team, i) => {
+    if (i > 0 && team.score !== ranking[i - 1].score) place = i + 1
+    const row = make('li', '', place === 1 ? 'quiz-finale__winner' : '')
+    row.value = place
+    const name = make('span', team.name)
+    row.append(make('span', String(place), 'quiz-finale__place mono'), name,
+      make('strong', format.format(team.score), 'mono'))
+    return row
+  })
+  result.querySelector('.quiz-finale__ranking').replaceChildren(...rows)
+}
+
+function finishGame() {
+  if (state.finished) return
+  $('result').replaceChildren()
+  update(() => { state.finished = true })
+  $('result').focus({ preventScroll: true })
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  $('result').scrollIntoView({ block: 'start', behavior: reduced ? 'instant' : 'smooth' })
 }
 
 function timerText(seconds) {
@@ -359,6 +414,12 @@ $('close-question').addEventListener('click', () => dialog.close())
 dialog.addEventListener('close', () => {
   media.stop()
   stopTimer()
+  const justFinished = state.round === rounds.length - 1 && state.used.includes(current.id) && allQuestionsPlayed()
+  if (justFinished) {
+    current = null
+    finishGame()
+    return
+  }
   const button = $('board').querySelector(`[data-question="${current.id}"]`)
   const target = button && !button.disabled ? button : $('board').querySelector('button:not(:disabled)') ?? $('advance')
   target.focus({ preventScroll: true })
@@ -373,17 +434,18 @@ $('undo').addEventListener('click', () => {
   save()
   render()
 })
+$('finish-early').addEventListener('click', () => {
+  if (confirm('Завершить игру и показать итоги по текущему счёту?')) finishGame()
+})
 $('advance').addEventListener('click', () => {
-  const firstRound = state.round === 0
-  const round = rounds[state.round]
-  const allPlayed = state.used.filter(id => id.startsWith(`${state.round}:`)).length === round.topics.length * round.values.length
-  if (!allPlayed && !confirm('В этом туре есть несыгранные вопросы. Продолжить?')) return
-  update(() => {
-    if (state.round === rounds.length - 1) state.finished = true
-    else state.round++
-  })
-  $(state.finished ? 'result' : 'round-name').focus()
-  if (firstRound && !state.finished) media.notice()
+  if (state.round === rounds.length - 1) {
+    finishGame()
+    return
+  }
+  if (!allQuestionsPlayed() && !confirm('В этом туре есть несыгранные вопросы. Продолжить?')) return
+  update(() => { state.round++ })
+  $('round-name').focus()
+  media.notice()
 })
 $('reset').addEventListener('click', () => {
   if (!confirm('Начать заново и обнулить счёт?')) return

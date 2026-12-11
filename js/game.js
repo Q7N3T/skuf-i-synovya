@@ -169,6 +169,8 @@ function render() {
 
 function timerText(seconds) {
   $('timer').textContent = `0:${String(seconds).padStart(2, '0')}`
+  dialog.style.setProperty('--time-left', String(seconds / rounds[state.round].time))
+  dialog.classList.toggle('quiz-dialog--urgent', seconds <= 5)
 }
 
 function stopTimer() {
@@ -178,7 +180,9 @@ function stopTimer() {
 
 function openQuestion(question) {
   current = { ...question, scrollTop: window.scrollY }
-  $('question-meta').textContent = question.topic + ' · ' + format.format(question.value) + ' баллов'
+  $('question-meta').textContent = question.topic
+  $('question-value').textContent = format.format(question.value) + ' баллов'
+  $('answer').hidden = true
   const recipient = state.gifts?.[question.id]
   if (question.secret && recipient === undefined) {
     $('question-text').textContent = ''
@@ -209,7 +213,6 @@ function showQuestion() {
   $('answer-source').removeAttribute('href')
   $('answer-source').textContent = ''
   media.open(question.id)
-  $('answer-label').textContent = 'Ответ скрыт'
   $('answer-text').hidden = $('answer-source').hidden = true
   $('wrong').textContent = 'Неверно · −' + format.format(question.value)
   $('correct').textContent = 'Верно · +' + format.format(question.value)
@@ -247,9 +250,16 @@ function reveal() {
   $('answer-source').textContent = source
   stopTimer()
   $('timer-start').disabled = true
-  $('answer-label').textContent = 'Разбор'
+  $('answer').hidden = false
+  $('answer-label').textContent = 'Ответ'
   $('answer-text').hidden = $('answer-source').hidden = false
-  if (!$('reveal').disabled) media.reveal(current.id)
+  if (!$('reveal').disabled) {
+    media.reveal(current.id)
+    const content = $('question-content')
+    const answer = $('answer')
+    const belowFold = answer.getBoundingClientRect().bottom - content.getBoundingClientRect().bottom
+    if (belowFold > 0) content.scrollTop += belowFold
+  }
   $('reveal').disabled = true
 }
 

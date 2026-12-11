@@ -7,8 +7,8 @@
   <title>Игра · Скуф и сыновья</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/main.css?v=202611241505">
-  <link rel="stylesheet" href="css/game.css?v=15">
-  <script type="module" src="js/game.js?v=15"></script>
+  <link rel="stylesheet" href="css/game.css?v=16">
+  <script type="module" src="js/game.js?v=16"></script>
 </head>
 <body class="quiz quiz--holiday">
   <header class="quiz-header"><div class="quiz-wrap quiz-header__inner">
@@ -91,7 +91,13 @@
     </aside>
   </main>
   <dialog class="quiz-dialog" id="question-dialog" aria-labelledby="question-text">
-    <div class="quiz-question-top"><p class="quiz-kicker mono" id="question-meta"></p><button class="quiz-secondary" id="close-question" type="button" aria-label="Закрыть вопрос">×</button></div>
+    <div class="quiz-question-top">
+      <div class="quiz-question-meta">
+        <p class="quiz-kicker mono" id="question-meta"></p>
+        <span class="quiz-question-value mono" id="question-value"></span>
+      </div>
+      <button class="quiz-secondary" id="close-question" type="button" aria-label="Закрыть вопрос">×</button>
+    </div>
     <section class="quiz-secret" id="quiz-secret" hidden aria-labelledby="secret-title">
       <h2 id="secret-title" tabindex="-1">ВОПРОС С СЕКРЕТОМ</h2>
       <p>Отдай вопрос другой команде на свой выбор.</p>
@@ -101,11 +107,19 @@
         <button type="submit" class="quiz-primary">Передать и открыть</button>
       </form>
     </section>
-    <div class="quiz-question-content" id="question-content"><h2 id="question-text" tabindex="-1"></h2>
-    
-    <div id="quiz-media" hidden></div>
-    <div class="quiz-answer" id="answer"><p class="quiz-kicker mono" id="answer-label">Ответ скрыт</p><p id="answer-text" hidden></p><a id="answer-source" target="_blank" rel="noopener" hidden></a><strong id="quiz-stamp" hidden></strong></div></div>
-    <div class="quiz-judge" id="quiz-judge"><div class="quiz-judge__row"><div class="quiz-team-select"><label for="answer-team">Отвечает</label><select id="answer-team"></select></div><div class="quiz-time"><output class="mono" id="timer"></output><button type="button" class="quiz-secondary" id="timer-start">Запустить таймер</button></div></div><div class="quiz-actions quiz-actions--judge">
+    <div class="quiz-question-content" id="question-content">
+      <div class="quiz-question-stage">
+        <h2 id="question-text" tabindex="-1"></h2>
+        <div id="quiz-media" hidden></div>
+      </div>
+      <section class="quiz-answer" id="answer" aria-labelledby="answer-label" hidden>
+        <p class="quiz-kicker mono" id="answer-label">Ответ</p>
+        <p id="answer-text" hidden></p>
+        <a id="answer-source" target="_blank" rel="noopener" hidden></a>
+        <strong id="quiz-stamp" hidden></strong>
+      </section>
+    </div>
+    <div class="quiz-judge" id="quiz-judge"><div class="quiz-judge__row"><div class="quiz-team-select"><label for="answer-team">Отвечает</label><select id="answer-team"></select></div><div class="quiz-time"><div class="quiz-clock"><output class="mono" id="timer" role="timer" aria-label="Оставшееся время"></output><span class="quiz-clock__bar" aria-hidden="true"></span></div><button type="button" class="quiz-secondary" id="timer-start">Запустить таймер</button></div></div><div class="quiz-actions quiz-actions--judge">
       <button type="button" class="quiz-secondary" id="wrong">− Баллы</button><button type="button" class="quiz-primary" id="correct">+ Баллы</button>
       <button type="button" class="quiz-secondary" id="reveal">Показать ответ</button><button type="button" class="quiz-secondary" id="skip">Пропустить</button>
     </div><div class="quiz-actions quiz-effects" id="quiz-effects" hidden>

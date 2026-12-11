@@ -988,3 +988,23 @@ html { scrollbar-gutter: stable; }
   .charm:nth-child(8) { order:-1; }
   .charm:nth-child(n+4):nth-child(-n+6) { order:1; }
 }
+
+.quiz--holiday .quiz-header { background:transparent; }
+.quiz--holiday .festoon { isolation:isolate; }
+.quiz--holiday .festoon::before {
+  content:""; position:absolute; inset:-24px 0 auto; height:48px;
+  background:radial-gradient(ellipse closest-side,#ffc67533,transparent) 0 0 / 172px 100% repeat-x;
+}
+.quiz--holiday .festoon .garland {
+  mask-image:linear-gradient(transparent,#000 20%);
+}
+
+/* Feather the upper edge with a staggered, backlit layer of needles. */
+.quiz--holiday .festoon::after {
+  content:""; position:absolute; inset:auto 0; top:0; z-index:-1;
+  height:clamp(23px,2.1vw,58px);
+  transform:translateY(-46%) scaleY(-1);
+  background:var(--fir-art) 25% 0 / auto 302% repeat-x;
+  mask-image:linear-gradient(transparent,#000 32%,#0009 65%,transparent);
+  filter:brightness(.68) blur(.65px);
+}

@@ -55,8 +55,16 @@
 /* Keep the board, score and host controls on consistent tracks. */
 html { scrollbar-gutter: stable; }
 .quiz-wrap { max-width: 1330px; }
-.quiz-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 30rem); align-items: end; }
+.quiz-intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 .quiz-rules { justify-self: end; }
+.quiz-intro:has(.quiz-rules[open]) {grid-template-columns:minmax(0,1fr)}
+.quiz-intro .quiz-rules[open] {justify-self:start;max-width:min(100%,65ch)}
+.quiz-intro .quiz-path {overflow-wrap:anywhere}
+@media (max-width:760px) {
+  .quiz-intro {grid-template-columns:minmax(0,1fr)}
+  .quiz-rules {justify-self:start}
+  .quiz-intro h1 {font-size:clamp(1.6rem,8vw,3.3rem)}
+}
 .quiz-rules[open] { background: #241d16; border: 1px solid #594532; border-radius: 12px; padding: 12px; }
 .quiz-setup { max-width: 760px; margin-inline: auto; }
 .quiz-board { grid-template-columns: repeat(var(--quiz-columns, 5), minmax(0, 1fr)); gap: clamp(8px, 1.4vw, 16px); }
@@ -305,7 +313,7 @@ html { scrollbar-gutter: stable; }
 .quiz button.holiday-play:hover { background: #ffe6b4; }
 .quiz button.holiday-step:not(:disabled):hover { background: #ffffff10; border-color: #786348; }
 .holiday-player__timeline {
-  display: grid; grid-template-columns: 3.8ch minmax(0,1fr) 3.8ch;
+  display: grid; grid-template-columns: max-content minmax(0,1fr) max-content;
   align-items: center; gap: 8px;
   color: #e4d2b7; font-size: .70rem; font-variant-numeric: tabular-nums;
 }

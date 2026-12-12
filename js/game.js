@@ -119,9 +119,28 @@ function make(tag, label, className) {
   return el
 }
 
+const stage = $('stage-mode')
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+function setStage(on) {
+  document.body.classList.toggle('stage-view', on)
+  stage.setAttribute('aria-pressed', String(on))
+  stage.textContent = on ? 'Вернуть шапку' : 'Для зала'
+}
+stage.addEventListener('click', () => {
+  setStage(!document.body.classList.contains('stage-view'))
+  window.scrollTo({top:0, behavior:'instant'})
+})
+function enterRound() {
+  $('round-name').focus({preventScroll:true})
+  $('play').scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'})
+  if (!motion.matches) Array.from($('board').children).forEach((el,i) =>
+    el.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],
+      {duration:320, delay:i*45, fill:'backwards', easing:'cubic-bezier(.2,.8,.2,1)'}))
+}
 function render() {
   $('setup').hidden = Boolean(state)
   $('play').hidden = !state
+  if (!state || state.finished) setStage(false)
   if (!state) return
 
   const round = rounds[state.round]
@@ -144,6 +163,7 @@ function render() {
 
   $('board').replaceChildren(...round.topics.map((topic, category) => {
     const column = make('section', '', 'quiz-category')
+    column.dataset.symbol = String(state.round * 4 + category)
     column.append(make('h3', topic.name))
     topic.questions.forEach((question, row) => {
       const id = `${state.round}:${category}:${row}`
@@ -244,6 +264,8 @@ function stopTimer() {
 }
 
 function openQuestion(question) {
+  $('score-event').hidden = true
+  dialog.classList.remove('quiz-dialog--urgent')
   current = { ...question, scrollTop: window.scrollY }
   $('question-meta').textContent = question.topic
   $('question-value').textContent = format.format(question.value) + ' баллов'
@@ -352,7 +374,9 @@ function finish(team = null) {
     state.turn = team ?? (state.turn + 1) % state.teams.length
     delete state.attempts[current.id]
   })
+  $('score-event').hidden = true
   reveal()
+  if (team !== null) $('answer-label').textContent = 'Верно · ' + state.teams[team].name + ' · +' + format.format(current.value)
   $('wrong').disabled = $('correct').disabled = true
   $('question-dialog').classList.add('quiz-dialog--resolved')
   $('skip').textContent = 'К табло'
@@ -380,7 +404,7 @@ $('setup-form').addEventListener('submit', event => {
   scoreLog = []
   save()
   render()
-  $('round-name').focus()
+  enterRound()
 })
 
 $('timer-start').addEventListener('click', () => {
@@ -404,6 +428,10 @@ $('wrong').addEventListener('click', () => {
     state.attempts[current.id].push(team)
   })
   renderOptions()
+  const feedback = $('score-event')
+  feedback.hidden = false
+  feedback.textContent = state.teams[team].name + ' · −' + format.format(current.value) +
+    ($('correct').disabled ? ' · Все ответили' : ' · Может ответить другая команда')
 })
 $('correct').addEventListener('click', () => finish(Number($('answer-team').value)))
 $('reveal').addEventListener('click', reveal)
@@ -445,7 +473,7 @@ $('advance').addEventListener('click', () => {
   }
   if (!allQuestionsPlayed() && !confirm('В этом туре есть несыгранные вопросы. Продолжить?')) return
   update(() => { state.round++ })
-  $('round-name').focus()
+  enterRound()
   media.notice()
 })
 $('reset').addEventListener('click', () => {

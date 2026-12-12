@@ -7,8 +7,8 @@
   <title>Игра · Скуф и сыновья</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/main.css?v=202611241505">
-  <link rel="stylesheet" href="css/game.css?v=25">
-  <script type="module" src="js/game.js?v=20"></script>
+  <link rel="stylesheet" href="css/game.css?v=26">
+  <script type="module" src="js/game.js?v=21"></script>
 </head>
 <body class="quiz quiz--holiday">
   <header class="quiz-header"><div class="quiz-wrap quiz-header__inner">
@@ -75,7 +75,7 @@
       </form>
     </section>
     <section id="play" hidden aria-labelledby="round-name">
-      <div class="quiz-bar"><div><p class="quiz-kicker mono" id="round-number"></p><h2 id="round-name" tabindex="-1"></h2></div><p class="quiz-progress mono" id="progress"></p></div>
+      <div class="quiz-bar"><div><p class="quiz-kicker mono" id="round-number"></p><h2 id="round-name" tabindex="-1"></h2></div><div class="stage-tools"><p class="quiz-progress mono" id="progress"></p><button id="stage-mode" class="quiz-secondary" type="button" aria-pressed="false">Для зала</button></div></div>
       <div class="quiz-board" id="board"></div>
       <div id="result" class="quiz-result" hidden tabindex="-1"></div>
       <section class="quiz-score" aria-label="Счёт команд"><div class="quiz-score__header"><h3>Счёт</h3><span id="turn" aria-live="polite"></span><button class="quiz-secondary" type="button" id="edit-scores">Править баллы</button></div><ul id="scores"></ul></section>
@@ -115,7 +115,7 @@
     <div class="quiz-question-top">
       <div class="quiz-question-meta">
         <p class="quiz-kicker mono" id="question-meta"></p>
-        <span class="quiz-question-value mono" id="question-value"></span>
+        <span class="quiz-question-value mono" id="question-value"></span><output id="score-event" role="status" hidden></output>
       </div>
       <button class="quiz-secondary" id="close-question" type="button" aria-label="Закрыть вопрос">×</button>
     </div>

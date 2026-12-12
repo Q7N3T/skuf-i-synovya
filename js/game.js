@@ -1,5 +1,5 @@
-import { bank } from './game-questions.js?v=20'
-import { setupQuizMedia } from './quiz-media.js?v=2'
+import { bank } from './game-questions.js?v=22'
+import { setupQuizMedia } from './quiz-media.js?v=3'
 
 import { setupHolidayMusic } from './holiday-music.js?v=3'
 const setBackgroundQuiet = setupHolidayMusic()

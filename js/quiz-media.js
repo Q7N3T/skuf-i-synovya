@@ -1,9 +1,9 @@
 const props = {
   '0:0:1': '<figure class="quiz-prop quiz-prop--archive"><img src="assets/team/grekov.webp?v=6" alt="Пиксельный портрет из архива бара"><figcaption><b>Архив бара</b><p class="mono">2007</p></figcaption></figure>',
-  '1:1:0': '<div class="quiz-prop quiz-prop--calendar"><b>Карточка закупки</b><strong>18 декабря</strong><p>Товар передан. На проверку отвели пять дней.</p><p class="quiz-calendar-days mono">18 · 19 · 20 · 21 · 22 · 23 · 24</p></div>',
+  '1:1:0': '<div class="quiz-prop quiz-prop--calendar"><b>Карточка закупки</b><strong>18 декабря</strong><p>Товар получен. На проверку – пять календарных дней.</p><p class="quiz-calendar-days mono">18 · 19 · 20 · 21 · 22 · 23 · 24</p></div>',
   '0:0:0': '<div class="quiz-prop"><b>Касса · чек</b><p>Светлое, 0,5 л · 290 ₽</p><p>«Рыбный день» · 590 ₽</p><p class="mono">ИТОГО · ▓▓▓ ₽</p></div>',
   '0:0:2': '<figure class="quiz-prop quiz-prop--consoles"><b>Игровой уголок бара</b><img src="assets/px/games-collage.webp?v=1" alt="Пиксельная иллюстрация двух приставок и геймпадов"></figure>',
-  '1:3:0': '<div class="quiz-prop"><b>Доверенность</b><p>ООО «Скуф и сыновья» уполномочивает управляющего подписывать заказы на закупку.</p><p>Место выдачи · Москва<br>Дата выдачи · __________<br>Подпись директора · имеется</p></div>',
+  '1:3:0': '<div class="quiz-prop"><b>Доверенность</b><p>ООО «Скуф и сыновья» уполномочивает управляющего подписывать заказы на закупку.</p><p>Место выдачи · Москва<br>Дата совершения · __________<br>Подпись директора · имеется</p></div>',
 }
 const songs = {
   cartoon: ['assets/audio/gorillaz-feel-good-inc.mp3', 3, 8],
@@ -12,7 +12,7 @@ const songs = {
   victory: ['assets/audio/dinastiya.mp3', 0, 7],
 }
 const audioCards = {
-  '0:3:0': ['cartoon', 'кто исполняет «Feel Good Inc.»?'],
+  '0:3:0': ['cartoon', 'назовите только группу, исполняющую «Feel Good Inc.».'],
   '0:3:1': ['radio', 'кто исполняет «Районы-кварталы»?'],
   '0:3:2': ['message', 'в честь какого мессенджера назван напиток?'],
   '0:3:3': ['pop', 'кто исполняет «Крошку мою»?'],
